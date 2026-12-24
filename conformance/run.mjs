@@ -1,17 +1,19 @@
 // node conformance/run.mjs [implementation.css]            conformance (CC-01 to CC-10)
 // node conformance/run.mjs --brand a.css,b.css [--scope 'class="x"'] [--term name]   brand check (CC-06, CC-11)
 import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
-const {chromium} = await import('playwright').catch(() => import(process.env.PLAYWRIGHT_PATH));
+const playwright = await import('playwright').catch(() => import(process.env.PLAYWRIGHT_PATH));
 const here = path.dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2);
 const opt = n => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1]; };
 const read = f => fs.readFileSync(f, 'utf8'), src = path.join(here, '../src/css-core.css');
-const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {});
+const engine = process.env.BROWSER ?? 'chromium';  // chromium, firefox or webkit
+const browser = await playwright[engine].launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {});
 const page = await browser.newPage();
 const show = async (css, body) => { await page.mouse.move(0, 0);
   await page.setContent(`<!doctype html><style>${[...css, '*{transition:none!important}'].join('</style><style>')}</style><body style="padding:60px">${body}`); };
 const look = async (c = {}) => {
   if (c.hover) { const b = await page.locator('#t').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); }
-  if (c.focus) await page.keyboard.press('Tab');
+  if (c.focus) { await page.keyboard.press('Tab');
+    if (!await page.evaluate(() => document.querySelector('#t').matches(':focus-visible'))) throw Error('the target did not receive visible focus'); }
   return page.evaluate(() => { const s = getComputedStyle(document.querySelector('#t'));
     return {ink: s.color, fill: s.backgroundColor, line: s.borderTopColor, outline: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`}; });
 };
@@ -44,6 +46,6 @@ if (opt('--brand')) {
       for (const [k, v] of Object.entries(c.expect)) if (got[k] !== (v ?? plain[k])) { failed++; console.log(`FAIL ${c.id} [${order}] ${k}: expected ${v ?? plain[k]}, got ${got[k]}`); }
     }
   }
-  console.log(`${V.contract}: ${n} runs of ${V.cases.length} cases, ${failed} mismatches`);
+  console.log(`${V.contract} on ${engine} ${browser.version()}: ${n} runs of ${V.cases.length} cases, ${failed} mismatches`);
 }
 await browser.close(); process.exit(failed ? 1 : 0);

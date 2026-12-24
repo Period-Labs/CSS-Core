@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS Core — 同じHTML、2つのブランド</title>
+<style>
+@layer base, css-core;
+@layer base {
+  body { margin: 0; font: 16px/1.7 system-ui, sans-serif; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); min-height: 100vh; }
+  .brand { padding: 32px; } h1 { font-size: 20px; margin: 0 0 20px; } h2 { font-size: 16px; margin: 0 0 8px; } p { margin: 0 0 12px; }
+  .panel { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; }
+  button { font: inherit; font-weight: 600; padding: 7px 18px; border: 2px solid transparent; background: transparent; color: inherit; margin-right: 6px; }
+}
+</style>
+<link rel="stylesheet" href="../src/css-core.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="brand-sea.css"><link rel="stylesheet" href="brand-ink.css">
+</head><body>
+<script>
+const html = `<div class="panel"><h2>投稿の編集</h2>
+<p>公開範囲は<a href="#" data-strike>設定</a>で変えられます。</p>
+<p data-key="secondary">保存しました</p>
+<button data-key="primary">保存</button><button data-key="secondary">削除</button><button data-key="primary" disabled>公開</button></div>
+<div class="panel caution"><h2>投稿を削除しますか？</h2>
+<p data-strike>削除すると元に戻せません。</p>
+<button data-key="primary">削除する</button><button data-key="secondary">キャンセル</button></div>`;
+for (const [c, t] of [['sea', 'ブランドA'], ['ink', 'ブランドB']]) document.body.insertAdjacentHTML('beforeend', `<section class="brand ${c}"><h1>${t}</h1>${html}</section>`);
+</script></body></html>

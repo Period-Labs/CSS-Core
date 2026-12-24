@@ -1,0 +1,35 @@
+# CSS Core
+
+要素がデザインの中でどういう位置にあるかに名前を与え、どこでも同じように振る舞わせるCoreです。見た目も、役の選び方も決めません。
+
+| 役 | 位置 | HTML |
+|---|---|---|
+| key | 通常の流れの中（基本トーン） | 何も書かない |
+| primary key | その中で第一 | `data-key="primary"` |
+| secondary key | その中で従 | `data-key="secondary"` |
+| strike | 流れから外れ、注意を引く | `data-strike` |
+
+```html
+<div class="panel">                  <!-- 普段の画面：削除は従 -->
+  <button data-key="primary">保存</button>
+  <button data-key="secondary">削除</button>
+</div>
+<div class="panel caution">          <!-- 注意を要する場面：ここでは削除が第一 -->
+  <p data-strike>削除すると元に戻せません。</p>
+  <button data-key="primary">削除する</button>
+  <button data-key="secondary">キャンセル</button>
+</div>
+```
+
+`caution`はCSS Coreの語彙ではなく、[利用ベース層の例](examples/base.css)です。システムの言葉は、このように役の値を差し替えて定義します。
+
+- [仕様（英語・正本）](docs/css-core-spec.md) / [日本語訳](translations/ja-JP/css-core-spec.md)
+- [2ブランドの例](examples/two-brands.html)
+
+```sh
+npm install playwright && npx playwright install chromium
+node conformance/run.mjs    # 適合テスト
+node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --term caution    # ブランド検査
+```
+
+状態：Draft。[Core Standard](https://github.com/Period-Labs/Core-Standard)に従います。ライセンスは未定で、公開されていても利用許諾を意味しません。

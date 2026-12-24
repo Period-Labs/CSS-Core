@@ -1,0 +1,49 @@
+// node conformance/run.mjs [implementation.css]            conformance (CC-01 to CC-10)
+// node conformance/run.mjs --brand a.css,b.css [--scope 'class="x"'] [--term name]   brand check (CC-06, CC-11)
+import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
+const {chromium} = await import('playwright').catch(() => import(process.env.PLAYWRIGHT_PATH));
+const here = path.dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2);
+const opt = n => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1]; };
+const read = f => fs.readFileSync(f, 'utf8'), src = path.join(here, '../src/css-core.css');
+const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {});
+const page = await browser.newPage();
+const show = async (css, body) => { await page.mouse.move(0, 0);
+  await page.setContent(`<!doctype html><style>${[...css, '*{transition:none!important}'].join('</style><style>')}</style><body style="padding:60px">${body}`); };
+const look = async (c = {}) => {
+  if (c.hover) { const b = await page.locator('#t').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); }
+  if (c.focus) await page.keyboard.press('Tab');
+  return page.evaluate(() => { const s = getComputedStyle(document.querySelector('#t'));
+    return {ink: s.color, fill: s.backgroundColor, line: s.borderTopColor, outline: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`}; });
+};
+let failed = 0;
+
+if (opt('--brand')) {
+  const css = ['@layer base, css-core;', read(src), ...opt('--brand').split(',').map(read), '@layer base{#t{border:1px solid;background-color:transparent;color:inherit}}'];
+  const roles = {key: '', primary: 'data-key=primary', secondary: 'data-key=secondary', strike: 'data-strike'}, term = opt('--term');
+  const probe = async (attr, t, hover) => { await show(css, `<div ${opt('--scope') ?? ''}><div class="${t ?? ''}"><button id=t ${attr}>x</button></div></div>`);
+    const v = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('#t')); return ['ink', 'fill', 'line'].map(c => s.getPropertyValue('--_' + c).trim()).join(''); });
+    const l = await look({hover}); return {decided: !!v, look: [l.ink, l.fill, l.line].join(' | ')}; };
+  const all = {};
+  for (const [r, a] of Object.entries(roles)) { all[r] = {rest: await probe(a), hover: await probe(a, null, true)};
+    if (r !== 'key' && !all[r].rest.decided) { failed++; console.log(`UNDECIDED  ${r}`); } }
+  if (term) for (const [r, a] of Object.entries(roles)) { const x = {rest: await probe(a, term), hover: await probe(a, term, true)};
+    if (x.rest.look !== all[r].rest.look) all[`${r} in .${term}`] = x; }
+  const names = Object.keys(all).filter(n => n === 'key' || all[n].rest.decided);
+  for (const a of names) for (const b of names) { if (a === b) continue;
+    if (a < b && all[a].rest.look === all[b].rest.look) { failed++; console.log(`SAME       ${a} = ${b}`); }
+    else if (all[a].rest.look === all[b].hover.look && all[b].hover.look !== all[b].rest.look) { failed++; console.log(`SAME       ${a} = ${b} on hover`); } }
+  console.log(`brand check: ${names.join(', ')} — ${failed} findings`);
+} else {
+  const V = JSON.parse(read(path.join(here, 'vectors.json'))), core = read(args[0] ?? src); let n = 0;
+  for (const c of V.cases) {
+    const brand = `:root{${Object.entries(V.brand).filter(([k]) => !c.unset?.includes(k)).map(([k, v]) => `${k}:${v}`).join(';')}}${c.terms ?? ''}${c.direct ?? ''}`;
+    const base = `@layer base{${c.base ?? ''}}`;
+    await show([base, brand], c.html); const plain = await look(c);
+    for (const [order, css] of [['brand-first', [base, brand, core]], ['core-first', ['@layer base, css-core;', core, base, brand]]]) {
+      await show(css, c.html); const got = await look(c); n++;
+      for (const [k, v] of Object.entries(c.expect)) if (got[k] !== (v ?? plain[k])) { failed++; console.log(`FAIL ${c.id} [${order}] ${k}: expected ${v ?? plain[k]}, got ${got[k]}`); }
+    }
+  }
+  console.log(`${V.contract}: ${n} runs of ${V.cases.length} cases, ${failed} mismatches`);
+}
+await browser.close(); process.exit(failed ? 1 : 0);

@@ -1,0 +1,8 @@
+/* 架空のブランド */
+.sea { background: #f3f8f8; color: #12343b;
+  --primary-ink: #fff; --primary-fill: #17616e; --primary-line: #17616e; --primary-hover-fill: #0d4550; --primary-hover-line: #0d4550;
+  --secondary-ink: #17616e; --secondary-line: #8fb3b8; --secondary-hover-fill: #d9ebec;
+  --strike-ink: #7a4b00; --strike-hover-ink: #4f3000;
+  --disabled-ink: #5f7478; --disabled-fill: #dde6e7; --disabled-line: #dde6e7;
+  --caution-ink: #fff; --caution-fill: #a3271f; --caution-hover-fill: #7d1a14; --caution-text: #a3271f; }
+.sea button { border-radius: 99px; }

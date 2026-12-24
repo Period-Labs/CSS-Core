@@ -1,0 +1,58 @@
+/* CSS Core 0.1.0-draft — reference implementation of contract css-core/0.1
+ * Specification: docs/css-core-spec.md
+ *
+ * Holds no values. A brand supplies --<role>-ink, -fill and -line.
+ * An element that declares no role is key, and is never touched.
+ */
+@layer css-core.reset, css-core.role, css-core.hover, css-core.disabled, css-core.apply;
+
+/* A nested role never inherits another element's resolution. */
+@layer css-core.reset {
+  :where([data-key], [data-strike]) {
+    --_ink: initial; --_fill: initial; --_line: initial;
+    --_hover-ink: initial; --_hover-fill: initial; --_hover-line: initial;
+    --_now-ink: var(--_ink); --_now-fill: var(--_fill); --_now-line: var(--_line);
+  }
+}
+
+@layer css-core.role {
+  :where([data-key="primary"]) {
+    --_ink: var(--primary-ink); --_fill: var(--primary-fill); --_line: var(--primary-line);
+    --_hover-ink: var(--primary-hover-ink); --_hover-fill: var(--primary-hover-fill); --_hover-line: var(--primary-hover-line);
+  }
+  :where([data-key="secondary"]) {
+    --_ink: var(--secondary-ink); --_fill: var(--secondary-fill); --_line: var(--secondary-line);
+    --_hover-ink: var(--secondary-hover-ink); --_hover-fill: var(--secondary-hover-fill); --_hover-line: var(--secondary-hover-line);
+  }
+  :where([data-strike]) {
+    --_ink: var(--strike-ink); --_fill: var(--strike-fill); --_line: var(--strike-line);
+    --_hover-ink: var(--strike-hover-ink); --_hover-fill: var(--strike-hover-fill); --_hover-line: var(--strike-hover-line);
+  }
+}
+
+/* Hover changes how a role looks, never which role it is. */
+@layer css-core.hover {
+  :where([data-key], [data-strike]):where(:hover) {
+    --_now-ink: var(--_hover-ink, var(--_ink));
+    --_now-fill: var(--_hover-fill, var(--_fill));
+    --_now-line: var(--_hover-line, var(--_line));
+  }
+}
+
+/* Disabled is not a role. It outranks hover even when the brand supplies nothing. */
+@layer css-core.disabled {
+  :where([data-key], [data-strike]):where(:disabled, [aria-disabled="true"]) {
+    --_now-ink: var(--disabled-ink, var(--_ink));
+    --_now-fill: var(--disabled-fill, var(--_fill));
+    --_now-line: var(--disabled-line, var(--_line));
+  }
+}
+
+/* The only place that touches real properties. Focus indication is never touched. */
+@layer css-core.apply {
+  :where([data-key], [data-strike]) {
+    color: var(--_now-ink, revert-layer);
+    background-color: var(--_now-fill, revert-layer);
+    border-color: var(--_now-line, revert-layer);
+  }
+}

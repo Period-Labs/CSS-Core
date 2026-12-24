@@ -1,0 +1,10 @@
+/* 利用ベース層の例。CSS Coreの一部ではない。
+ * caution は「この場面は注意を要する」。ボタンではなく、場面に付ける。
+ * 差し替えるのは primary と strike だけ。secondary は普段のまま。 */
+@layer base {
+  .caution {
+    --primary-ink: var(--caution-ink); --primary-fill: var(--caution-fill); --primary-line: var(--caution-fill);
+    --primary-hover-fill: var(--caution-hover-fill); --primary-hover-line: var(--caution-hover-fill);
+    --strike-ink: var(--caution-text);
+  }
+}

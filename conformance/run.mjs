@@ -10,12 +10,16 @@ const browser = await playwright[engine].launch(process.env.CHROME_PATH ? {execu
 const page = await browser.newPage();
 const show = async (css, body) => { await page.mouse.move(0, 0);
   await page.setContent(`<!doctype html><style>${[...css, '*{transition:none!important}'].join('</style><style>')}</style><body style="padding:60px">${body}`); };
+const strip = async () => { const b = await page.locator('#t').boundingBox(); return (await page.screenshot({clip: {x: b.x - 6, y: b.y - 6, width: b.width + 12, height: 6}})).toString('base64'); };
 const look = async (c = {}) => {
+  const idle = c.focus ? await strip() : null;
   if (c.hover) { const b = await page.locator('#t').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); }
   if (c.focus) { await page.keyboard.press('Tab');
     if (!await page.evaluate(() => document.querySelector('#t').matches(':focus-visible'))) throw Error('the target did not receive visible focus'); }
-  return page.evaluate(() => { const s = getComputedStyle(document.querySelector('#t'));
-    return {ink: s.color, fill: s.backgroundColor, line: s.borderTopColor, outline: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`}; });
+  // The painted pixels just above the box. Computed outline-color is not enough: engines report it differently.
+  const ring = c.focus ? await strip() : null;
+  if (c.focus && ring === idle) { failed++; console.log(`FAIL ${c.id} no focus indicator was painted`); }
+  return {ring, ...await page.evaluate(() => { const s = getComputedStyle(document.querySelector('#t')); return {ink: s.color, fill: s.backgroundColor, line: s.borderTopColor}; })};
 };
 let failed = 0;
 
@@ -43,7 +47,7 @@ if (opt('--brand')) {
     await show([base, brand], c.html); const plain = await look(c);
     for (const [order, css] of [['brand-first', [base, brand, core]], ['core-first', ['@layer base, css-core;', core, base, brand]]]) {
       await show(css, c.html); const got = await look(c); n++;
-      for (const [k, v] of Object.entries(c.expect)) if (got[k] !== (v ?? plain[k])) { failed++; console.log(`FAIL ${c.id} [${order}] ${k}: expected ${v ?? plain[k]}, got ${got[k]}`); }
+      for (const [k, v] of Object.entries(c.expect)) if (got[k] !== (v ?? plain[k])) { failed++; console.log(`FAIL ${c.id} [${order}] ${k}: expected ${k === 'ring' ? 'the pixels painted without CSS Core' : v ?? plain[k]}, got ${k === 'ring' ? 'different pixels' : got[k]}`); }
     }
   }
   console.log(`${V.contract} on ${engine} ${browser.version()}: ${n} runs of ${V.cases.length} cases, ${failed} mismatches`);

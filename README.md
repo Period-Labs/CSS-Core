@@ -33,4 +33,4 @@ node conformance/run.mjs    # 適合テスト
 node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --term caution    # ブランド検査
 ```
 
-状態：Draft。[Core Standard](https://github.com/Period-Labs/Core-Standard)に従います。ライセンスは未定で、公開されていても利用許諾を意味しません。
+状態：Draft。[Core Standard](https://github.com/Period-Labs/Core-Standard)に従います。ライセンスは[MIT](LICENSE)です。

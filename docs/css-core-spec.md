@@ -9,7 +9,9 @@ created_at: 2026-12-24
 updated_at: 2026-12-25
 owners:
   - period-labs
-relations: []
+relations:
+  - type: related_to
+    target: css-core-roles-decision
 ---
 
 # CSS Core Specification
@@ -32,7 +34,7 @@ Out of scope: layout, spacing, typography, motion, components, palettes, and whe
 
 ## Requirements
 
-CSS Core meets the roles, brand input, terms, components, rules and conformance requirements below.
+CSS Core meets the roles, brand input, states, terms, components, rules and conformance requirements below.
 
 ### Roles
 
@@ -52,6 +54,12 @@ An element declares at most one role. A role is the designer's decision, not a f
 For `primary`, `secondary` and `strike` a brand MAY supply `--<role>-ink` (text), `--<role>-fill` (background) and `--<role>-line` (border), and the same with `-hover-`, for example `--primary-hover-fill`. It MAY supply `--disabled-ink`, `--disabled-fill` and `--disabled-line`.
 
 A brand may own any number of colors. CSS Core knows neither their number nor their names.
+
+### States
+
+A role is where the designer places an element. A state is what the user or the situation has made of it. States belong to HTML, so CSS Core defines no names for them. It guarantees only that hover and disabled do not disturb a role (CC-03, CC-04).
+
+Selection (`:checked`, `aria-selected`, `aria-pressed`, `aria-current`) is a state, not a role. If an element with a role also shows its selection, the brand supplies different values for that state, including the hover values, in the same way as a term.
 
 ### Terms
 
@@ -90,8 +98,3 @@ An implementation conforms when it passes every case in `conformance/vectors.jso
 - The brand check finds identical looks, not merely similar ones. Contrast is the brand's responsibility.
 - Color alone does not convey meaning. The text or markup must also state it.
 - Unlayered legacy CSS wins over CSS Core (CC-09). A legacy site must put that CSS in a lower cascade layer first, or migrate screen by screen.
-
-## Open questions
-
-- Whether variable and attribute names need a prefix.
-- Whether a role must also be assignable from CSS, so that one HTML document can carry different designs.

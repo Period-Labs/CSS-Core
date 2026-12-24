@@ -24,6 +24,7 @@
 `caution`はCSS Coreの語彙ではなく、[利用ベース層の例](examples/base.css)です。システムの言葉は、このように役の値を差し替えて定義します。
 
 - [仕様（英語・正本）](docs/css-core-spec.md) / [日本語訳](translations/ja-JP/css-core-spec.md)
+- [役を3つにした理由と、退けた案](translations/ja-JP/2026-12-25-css-core-roles-decision.md)
 - [2ブランドの例](examples/two-brands.html)
 
 ```sh

@@ -10,16 +10,14 @@ const browser = await playwright[engine].launch(process.env.CHROME_PATH ? {execu
 const page = await browser.newPage();
 const show = async (css, body) => { await page.mouse.move(0, 0);
   await page.setContent(`<!doctype html><style>${[...css, '*{transition:none!important}'].join('</style><style>')}</style><body style="padding:60px">${body}`); };
-const strip = async () => { const b = await page.locator('#t').boundingBox(); return (await page.screenshot({clip: {x: b.x - 6, y: b.y - 6, width: b.width + 12, height: 6}})).toString('base64'); };
 const look = async (c = {}) => {
-  const idle = c.focus ? await strip() : null;
+  const shot = async () => { const b = await page.locator('#t').boundingBox(); return (await page.screenshot({clip: {x: b.x - 8, y: b.y - 8, width: b.width + 16, height: b.height + 16}})).toString('base64'); };
+  let picture = null;
   if (c.hover) { const b = await page.locator('#t').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); }
-  if (c.focus) { await page.keyboard.press('Tab');
-    if (!await page.evaluate(() => document.querySelector('#t').matches(':focus-visible'))) throw Error('the target did not receive visible focus'); }
-  // The painted pixels just above the box. Computed outline-color is not enough: engines report it differently.
-  const ring = c.focus ? await strip() : null;
-  if (c.focus && ring === idle) { failed++; console.log(`FAIL ${c.id} no focus indicator was painted`); }
-  return {ring, ...await page.evaluate(() => { const s = getComputedStyle(document.querySelector('#t')); return {ink: s.color, fill: s.backgroundColor, line: s.borderTopColor}; })};
+  if (c.focus) { const idle = await shot(); await page.keyboard.press('Tab');
+    if (!await page.evaluate(() => document.querySelector('#t').matches(':focus-visible'))) throw Error('the target did not receive visible focus');
+    picture = await shot(); if (picture === idle) picture = 'no focus indicator'; }
+  return {picture, ...await page.evaluate(() => { const s = getComputedStyle(document.querySelector('#t')); return {ink: s.color, fill: s.backgroundColor, line: s.borderTopColor}; })};
 };
 let failed = 0;
 
@@ -44,10 +42,14 @@ if (opt('--brand')) {
   for (const c of V.cases) {
     const brand = `:root{${Object.entries(V.brand).filter(([k]) => !c.unset?.includes(k)).map(([k, v]) => `${k}:${v}`).join(';')}}${c.terms ?? ''}${c.direct ?? ''}`;
     const base = `@layer base{${c.base ?? ''}}`;
-    await show([base, brand], c.html); const plain = await look(c);
+    // A focused element must look exactly as if the same colors had been written directly. Computed outline values are not
+    // compared, because some engines report the text color there while painting something else.
+    const direct = c.focus ? `#t{color:${c.expect.ink};background-color:${c.expect.fill};border-color:${c.expect.line}}` : '';
+    await show([base, brand, direct], c.html); const plain = await look(c);
+    if (c.focus) c.expect.picture = null;
     for (const [order, css] of [['brand-first', [base, brand, core]], ['core-first', ['@layer base, css-core;', core, base, brand]]]) {
       await show(css, c.html); const got = await look(c); n++;
-      for (const [k, v] of Object.entries(c.expect)) if (got[k] !== (v ?? plain[k])) { failed++; console.log(`FAIL ${c.id} [${order}] ${k}: expected ${k === 'ring' ? 'the pixels painted without CSS Core' : v ?? plain[k]}, got ${k === 'ring' ? 'different pixels' : got[k]}`); }
+      for (const [k, v] of Object.entries(c.expect)) if (got[k] !== (v ?? plain[k])) { failed++; console.log(`FAIL ${c.id} [${order}] ${k}: expected ${k === 'picture' ? 'the picture with the colors written directly' : v ?? plain[k]}, got ${k === 'picture' ? 'another' : got[k]}`); }
     }
   }
   console.log(`${V.contract} on ${engine} ${browser.version()}: ${n} runs of ${V.cases.length} cases, ${failed} mismatches`);

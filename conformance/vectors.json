@@ -1,6 +1,6 @@
 {
   "contract": "css-core/0.1",
-  "note": "ink = color, fill = background-color, line = border-top-color, ring = the pixels painted around the box. null = same as without CSS Core. Target is #t. Run every case in both load orders (CC-10).",
+  "note": "ink = color, fill = background-color, line = border-top-color. null = same as without CSS Core. A case with \"focus\" must also look, pixel for pixel, as if the expected colors had been written directly. Target is #t. Run every case in both load orders (CC-10).",
   "brand": {"--primary-ink": "rgb(1, 0, 0)", "--primary-fill": "rgb(2, 0, 0)", "--primary-line": "rgb(3, 0, 0)", "--primary-hover-ink": "rgb(4, 0, 0)", "--primary-hover-fill": "rgb(5, 0, 0)", "--primary-hover-line": "rgb(6, 0, 0)", "--secondary-ink": "rgb(7, 0, 0)", "--secondary-fill": "rgb(8, 0, 0)", "--secondary-line": "rgb(9, 0, 0)", "--strike-ink": "rgb(0, 1, 0)", "--strike-hover-fill": "rgb(0, 5, 0)", "--disabled-ink": "rgb(5, 5, 5)", "--disabled-fill": "rgb(6, 6, 6)", "--disabled-line": "rgb(7, 7, 7)"},
   "cases": [
     {"id": "primary", "req": ["CC-02"], "html": "<button id=t data-key=primary>x</button>", "expect": {"ink": "rgb(1, 0, 0)", "fill": "rgb(2, 0, 0)", "line": "rgb(3, 0, 0)"}},
@@ -15,9 +15,9 @@
     {"id": "disabled-beats-hover", "req": ["CC-04"], "html": "<button id=t data-key=primary disabled>x</button>", "expect": {"ink": "rgb(5, 5, 5)", "fill": "rgb(6, 6, 6)", "line": "rgb(7, 7, 7)"}, "hover": true},
     {"id": "disabled-aria-beats-hover", "req": ["CC-04"], "html": "<a id=t href=# data-strike aria-disabled=true>x</a>", "expect": {"ink": "rgb(5, 5, 5)", "fill": "rgb(6, 6, 6)", "line": "rgb(7, 7, 7)"}, "hover": true},
     {"id": "disabled-unsupplied-ignores-hover", "req": ["CC-04", "CC-06"], "html": "<button id=t data-key=primary disabled>x</button>", "expect": {"ink": "rgb(1, 0, 0)", "fill": "rgb(2, 0, 0)", "line": "rgb(3, 0, 0)"}, "hover": true, "unset": ["--disabled-ink", "--disabled-fill", "--disabled-line"]},
-    {"id": "focus-untouched", "req": ["CC-05"], "html": "<button id=t data-key=primary>x</button>", "expect": {"ink": "rgb(1, 0, 0)", "ring": null}, "focus": true},
-    {"id": "focus-untouched-when-aria-disabled", "req": ["CC-05"], "html": "<button id=t data-key=primary aria-disabled=true>x</button>", "expect": {"ink": "rgb(5, 5, 5)", "ring": null}, "focus": true},
-    {"id": "focus-visible-with-white-text", "req": ["CC-05"], "html": "<button id=t data-key=primary>x</button>", "expect": {"ink": "rgb(255, 255, 255)", "ring": null}, "focus": true, "terms": ":root{--primary-ink: rgb(255, 255, 255)}"},
+    {"id": "focus-untouched", "req": ["CC-05"], "html": "<button id=t data-key=primary>x</button>", "expect": {"ink": "rgb(1, 0, 0)", "fill": "rgb(2, 0, 0)", "line": "rgb(3, 0, 0)"}, "focus": true},
+    {"id": "focus-untouched-when-aria-disabled", "req": ["CC-05"], "html": "<button id=t data-key=primary aria-disabled=true>x</button>", "expect": {"ink": "rgb(5, 5, 5)", "fill": "rgb(6, 6, 6)", "line": "rgb(7, 7, 7)"}, "focus": true},
+    {"id": "focus-visible-with-white-text", "req": ["CC-05"], "html": "<button id=t data-key=primary>x</button>", "expect": {"ink": "rgb(255, 255, 255)", "fill": "rgb(2, 0, 0)", "line": "rgb(3, 0, 0)"}, "focus": true, "terms": ":root{--primary-ink: rgb(255, 255, 255)}"},
     {"id": "unsupplied-is-absent", "req": ["CC-06"], "html": "<button id=t data-key=secondary>x</button>", "expect": {"ink": null, "fill": null, "line": null}, "unset": ["--secondary-ink", "--secondary-fill", "--secondary-line"]},
     {"id": "unsupplied-keeps-lower-layer", "req": ["CC-06"], "html": "<button id=t data-strike>x</button>", "expect": {"ink": "rgb(0, 1, 0)", "fill": "rgb(8, 8, 8)", "line": "rgb(7, 8, 9)"}, "base": "#t{color:rgb(9,9,9);background:rgb(8,8,8);border:1px solid rgb(7,8,9)}"},
     {"id": "unknown-role-is-absent", "req": ["CC-06"], "html": "<button id=t data-key=sparkle>x</button>", "expect": {"ink": null, "fill": null, "line": null}},

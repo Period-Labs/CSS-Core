@@ -6,5 +6,11 @@
     --primary-ink: var(--caution-ink); --primary-fill: var(--caution-fill); --primary-line: var(--caution-fill);
     --primary-hover-fill: var(--caution-hover-fill); --primary-hover-line: var(--caution-hover-fill);
     --strike-ink: var(--caution-text);
+    --tag-primary-ink: var(--caution-text); --tag-primary-line: var(--caution-text);
   }
+
+  /* 部品の例。値は書かず、参照だけを書く。値を書くと .caution の中でも色が変わらなくなる。 */
+  .tag { display: inline-block; padding: 0 10px; border: 1px solid transparent; border-radius: 4px; font-size: 14px;
+    --primary-ink: var(--tag-primary-ink); --primary-fill: transparent; --primary-line: var(--tag-primary-line);
+    --primary-hover-ink: var(--tag-primary-ink); --primary-hover-fill: transparent; --primary-hover-line: var(--tag-primary-line); }
 }

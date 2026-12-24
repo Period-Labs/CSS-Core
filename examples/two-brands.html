@@ -13,10 +13,12 @@
 </head><body>
 <script>
 const html = `<div class="panel"><h2>投稿の編集</h2>
+<p><span class="tag" data-key="primary">公開中</span></p>
 <p>公開範囲は<a href="#" data-strike>設定</a>で変えられます。</p>
 <p data-key="secondary">保存しました</p>
 <button data-key="primary">保存</button><button data-key="secondary">削除</button><button data-key="primary" disabled>公開</button></div>
 <div class="panel caution"><h2>投稿を削除しますか？</h2>
+<p><span class="tag" data-key="primary">公開中</span></p>
 <p data-strike>削除すると元に戻せません。</p>
 <button data-key="primary">削除する</button><button data-key="secondary">キャンセル</button></div>`;
 for (const [c, t] of [['sea', 'ブランドA'], ['ink', 'ブランドB']]) document.body.insertAdjacentHTML('beforeend', `<section class="brand ${c}"><h1>${t}</h1>${html}</section>`);

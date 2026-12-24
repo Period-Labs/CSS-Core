@@ -32,7 +32,7 @@ Out of scope: layout, spacing, typography, motion, components, palettes, and whe
 
 ## Requirements
 
-CSS Core meets the roles, brand input, rules and conformance requirements below.
+CSS Core meets the roles, brand input, terms, components, rules and conformance requirements below.
 
 ### Roles
 
@@ -56,6 +56,15 @@ A brand may own any number of colors. CSS Core knows neither their number nor th
 ### Terms
 
 A system MAY define its own terms, such as `caution`, by supplying different role values within a scope. CSS Core MUST NOT know the names of terms.
+
+### Components
+
+A component that gives a role its own look SHOULD hold references, not values. A value written on the element is nearer than any scope (CC-08), so it would defeat every term around it.
+
+```css
+.tag     { --primary-fill: var(--tag-primary-fill); }  /* reference only */
+.caution { --tag-primary-fill: mistyrose; }            /* the scope wins */
+```
 
 ### Rules
 

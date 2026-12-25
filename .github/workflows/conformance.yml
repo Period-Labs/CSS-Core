@@ -1,0 +1,32 @@
+name: Conformance
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Conformance vectors
+        run: node conformance/run.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - name: Brand check on the examples
+        run: |
+          node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --term caution
+          node conformance/run.mjs --brand examples/base.css,examples/brand-ink.css --scope 'class="ink"' --term caution
+        env:
+          BROWSER: ${{ matrix.browser }}

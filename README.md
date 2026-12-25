@@ -30,6 +30,7 @@
 ```sh
 npm install playwright && npx playwright install chromium
 node conformance/run.mjs    # 適合テスト
+BROWSER=firefox node conformance/run.mjs    # firefox、webkitでも実行できる
 node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --term caution    # ブランド検査
 ```
 

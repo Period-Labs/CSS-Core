@@ -21,12 +21,12 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Conformance vectors
-        run: node conformance/run.mjs
+        run: node conformance/run.mjs && node conformance/layers.mjs
         env:
           BROWSER: ${{ matrix.browser }}
       - name: Brand check on the examples
         run: |
-          node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --term caution
-          node conformance/run.mjs --brand examples/base.css,examples/brand-ink.css --scope 'class="ink"' --term caution
+          node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --reason caution
+          node conformance/run.mjs --brand examples/base.css,examples/brand-ink.css --scope 'class="ink"' --reason caution
         env:
           BROWSER: ${{ matrix.browser }}

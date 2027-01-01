@@ -1,0 +1,42 @@
+/* CSS Core 0.2.0-draft, physical layer. Holds no values, and knows no reasons.
+ * A reason is defined outside CSS Core. It supplies some of these inputs:
+ *   shape   --shape-control --shape-surface --shape-line
+ *   space   --space-unit --space-apart
+ *   color   --color-ground --color-surface --color-ink --color-line   (roles: see abstract.css)
+ *   font    --font-body --font-heading --font-size --font-ratio --font-leading --font-heading-weight
+ *   effect  --effect-surface --effect-depth
+ *   motion  --motion-x --motion-y --motion-z --motion-rotate --motion-opacity   how far from its own place
+ *           --motion-duration --motion-curve --motion-delay                     time
+ *           --motion-perspective                                                viewing distance, needed by z
+ * Only motion needs rules of its own. The others are read by the presentation layer. */
+@layer css-core.motion;
+
+/* How far an element is from its own place concerns that element alone. Time and viewing distance are inherited. */
+@property --motion-x       { syntax: "*"; inherits: false; }
+@property --motion-y       { syntax: "*"; inherits: false; }
+@property --motion-z       { syntax: "*"; inherits: false; }
+@property --motion-rotate  { syntax: "*"; inherits: false; }
+@property --motion-opacity { syntax: "*"; inherits: false; }
+@property --motion-delay   { syntax: "*"; inherits: false; }
+
+@layer css-core.motion {
+  :where([data-reason]) { opacity: var(--motion-opacity, revert-layer); }
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-reason]) {
+      /* Adding zero times x or y makes the value exist only when at least one of them was supplied.
+         Otherwise the property is left alone, and the element gets no stacking context it did not ask for. */
+      --_move: calc(var(--motion-x, 0px) + 0 * var(--motion-x, var(--motion-y))) var(--motion-y, 0px);
+      --_depth: perspective(var(--motion-perspective)) translateZ(var(--motion-z));
+      translate: var(--_move, revert-layer);
+      rotate: var(--motion-rotate, revert-layer);
+      transform: var(--_depth, revert-layer);
+    }
+    /* The root never moves, so its own transitions are left alone. */
+    :where([data-reason]:not(:root)) {
+      transition-property: translate, rotate, transform, opacity;
+      transition-duration: var(--motion-duration, 0s);
+      transition-timing-function: var(--motion-curve, revert-layer);
+      transition-delay: var(--motion-delay, 0s);
+    }
+  }
+}

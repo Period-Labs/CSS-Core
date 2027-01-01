@@ -1,4 +1,4 @@
-/* CSS Core 0.1.0-draft — reference implementation of contract css-core/0.1
+/* CSS Core 0.2.0-draft, abstract layer: roles and states — reference implementation of contract css-core/0.2
  * Specification: docs/css-core-spec.md
  *
  * Holds no values. A brand supplies --<role>-ink, -fill and -line.

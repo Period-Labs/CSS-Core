@@ -1,8 +1,9 @@
-// node conformance/layers.mjs [tailwind-build.css]    CC-01, CC-12 to CC-16, and the first half of CC-17
+// node conformance/layers.mjs [tailwind-build.css]    CC-01, CC-05, CC-12 to CC-16, and the first half of CC-17
+// CORE=folder examines another implementation, with the same three file names, in place of src/.
 // The Tailwind build: npx @tailwindcss/cli -i conformance/tailwind.css -o tailwind-build.css    (tailwindcss and @tailwindcss/cli 4.3.5)
 import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
 const playwright = await import('playwright').catch(() => import(process.env.PLAYWRIGHT_PATH));
-const here = path.dirname(fileURLToPath(import.meta.url)), src = f => fs.readFileSync(path.join(here, '../src', f), 'utf8');
+const here = path.dirname(fileURLToPath(import.meta.url)), src = f => fs.readFileSync(path.join(process.env.CORE ?? path.join(here, '../src'), f), 'utf8');
 const browser = await playwright[process.env.BROWSER ?? 'chromium'].launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {});
 const page = await browser.newPage(); let failed = 0, n = 0;
 const order = '@layer reset, theme, base, components, css-core, utilities;', all = [order, src('core.css'), src('abstract.css'), src('physical.css')];
@@ -17,7 +18,7 @@ const M = {x: '40px', y: '-20px', z: '-50px', rotate: '10deg', opacity: '0.2', d
 const rule = (s, o) => `${s}{${Object.entries(o).map(([k, v]) => `--motion-${k}:${v}`).join(';')}}`, el = '<p id=t data-reason=a>x</p>', still = {translate: 'none', rotate: 'none', transform: 'none', opacity: '1'};
 const full = {translate: '40px -20px', rotate: '10deg', transform: 'some', opacity: '0.2', duration: '0.4s', curve: 'linear', delay: '0.1s'};
 is('motion', await read([...all, rule('[data-reason~=a]', M)], el), full);
-const without = {x: {translate: '0px -20px'}, y: {translate: '40px'}, z: {transform: 'none'}, rotate: {rotate: 'none'}, opacity: {opacity: '1'}, duration: {duration: '0s', delay: '0s', curve: 'ease'}, curve: {curve: 'ease'}, delay: {delay: '0s'}, perspective: {transform: 'none'}};
+const without = {x: {translate: '0px -20px'}, y: {translate: '40px'}, z: {transform: 'none'}, rotate: {rotate: 'none'}, opacity: {opacity: '1'}, /* the delay and the curve need the duration (CC-14) */ duration: {duration: '0s', delay: '0s', curve: 'ease'}, curve: {curve: 'ease'}, delay: {delay: '0s'}, perspective: {transform: 'none'}};
 for (const [k, w] of Object.entries(without)) { const o = {...M}; delete o[k]; is(`without-${k}`, await read([...all, rule('[data-reason~=a]', o)], el), {...full, ...w}); }
 // CC-14: reasons compose value by value; the nearer one wins; a displacement stays on its own element.
 is('site-and-element', await read([...all, rule('[data-reason~=slow]', {duration: '0.9s', perspective: '600px'}), rule('[data-reason~=a]', {z: '-50px'})], `<div data-reason=slow>${el}</div>`), {...still, transform: 'some', duration: '0.9s'});
@@ -48,6 +49,40 @@ is('reason-without-motion-is-left-alone', await read([...all, '@layer components
 is('reduced-motion', await read([...all, rule('[data-reason~=a]', M)], el, true), {...still, opacity: '0.2', duration: '0s'});
 await read([...all, '@layer components{html{transition:background-color .3s}}', rule('[data-reason~=slow]', {duration: '1s'})], '<p id=t>x</p>');
 is('root-keeps-its-transition', await page.evaluate(() => { document.documentElement.dataset.reason = 'slow'; return {property: getComputedStyle(document.documentElement).transitionProperty}; }), {property: 'background-color'});
+await read([...all, rule('[data-reason~=slow]', M)], '<p id=t>x</p>');
+is('root-never-moves', await page.evaluate(() => { const r = document.documentElement; r.dataset.reason = 'slow'; const s = getComputedStyle(r); return {translate: s.translate, rotate: s.rotate, transform: s.transform, opacity: s.opacity}; }), still);
+// A value of the wrong type takes nothing with it but the one input read by the same declaration.
+is('delay-without-unit-is-no-delay', await read([...all, rule('[data-reason~=a]', {...M, delay: '0'})], el), {...full, delay: '0s'});
+is('wrong-curve-leaves-displacement', await read([...all, rule('[data-reason~=a]', {...M, curve: 'smooth'})], el), {translate: full.translate, rotate: full.rotate, transform: 'some', opacity: '0.2'});
+is('wrong-x-leaves-the-rest', await read([...all, rule('[data-reason~=a]', {...M, x: 'red'})], el), {...full, translate: 'none'});
+is('curve-reaches-inside', await read([...all, rule('[data-reason~=slow]', {duration: '0.9s', curve: 'linear'})], `<div data-reason=slow>${el}</div>`), {duration: '0.9s', curve: 'linear'});
+// z moves in depth, by the viewing distance supplied.
+for (const [z, d] of [['-50px', '600px'], ['30px', '200px']]) {
+  await read([...all, rule('[data-reason~=a]', {z, perspective: d})], `${el}<p id=e style="transform:perspective(${d}) translateZ(${z})">x</p>`);
+  const [got, want] = await page.evaluate(() => ['t', 'e'].map(i => getComputedStyle(document.getElementById(i)).transform)); is(`depth-${z}-${d}`, {transform: got}, {transform: want}); }
+// CC-13, CC-01: with nothing supplied, CSS Core changes no property at all, whatever the reasons are called, and supplies no input.
+const spec = fs.readFileSync(path.join(here, '../docs/css-core-spec.md'), 'utf8'), section = spec.slice(spec.indexOf('### Physical input'), spec.indexOf('### States'));
+const inputs = [...new Set(section.match(/--(?:shape|space|color|font|effect|motion)-[a-z]+(?:-[a-z]+)*/g))];
+const everything = async css => { await read(css, '<section id=s data-reason="calm"><button id=t data-reason="felt hospitable caution a">x</button><i id=u>x</i></section>');
+  return page.evaluate(inputs => { const o = {}; for (const q of ['html', '#s', '#t', '#u']) { const s = getComputedStyle(document.querySelector(q)); for (const p of s) if (!p.startsWith('--')) o[`${q} ${p}`] = s.getPropertyValue(p); for (const i of inputs) o[`${q} ${i}`] = s.getPropertyValue(i); } return o; }, inputs); };
+const differing = (a, b) => ({differing: Object.keys(a).filter(k => a[k] !== b[k]).join(', ')});
+is('nothing-supplied-nothing-changed', differing(await everything([]), await everything([order, src('abstract.css'), src('physical.css')])), {differing: ''});
+const reset = await everything(all); is('reset-supplies-no-input', {supplied: Object.keys(reset).filter(k => / --/.test(k) && reset[k]).join(', ')}, {supplied: ''});
+// CC-05
+const focus = async css => { await read(css, '<button id=t data-reason="felt a" data-key=primary>x</button>'); await page.evaluate(() => document.body.prepend(Object.assign(document.createElement('input')))); await page.focus('input');
+  return page.evaluate(() => { document.querySelector('#t').focus({focusVisible: true}); const s = getComputedStyle(document.querySelector('#t')); return {style: s.outlineStyle, width: s.outlineWidth, shadow: s.boxShadow}; }); };
+is('focus-indicator-untouched', await focus(all), await focus([]));
+// CC-12: motion without the reset.
+const bare = [order, src('physical.css')];
+is('motion-without-reset', await read([...bare, rule('[data-reason~=a]', M)], el), full);
+is('no-leak-without-reset', await read([...bare, rule('[data-reason~=b]', M)], `<div data-reason=b>${el}</div>`), {...still, delay: '0s', duration: '0.4s'});
+// CC-16: strength, and the files in any order without the page stating it.
+const moved = rule('[data-reason~=a]', {x: '40px'}), at = (layer, v) => layer ? `@layer ${layer}{#t{translate:${v}}}` : `:where(#t){translate:${v}}`;
+is('motion-over-component', await read([...all, moved, at('components', '1px')], el), {translate: '40px'});
+is('utility-over-motion', await read([...all, moved, at('utilities', '2px')], el), {translate: '2px'});
+is('unlayered-over-motion', await read([...all, moved, at('', '3px')], el), {translate: '3px'});
+for (const files of [['core', 'abstract', 'physical'], ['physical', 'abstract', 'core'], ['abstract', 'core', 'physical']])
+  is(`files-in-order-${files.join('-')}`, await read([...files.map(f => src(`${f}.css`)), moved, '@layer components{#t{background-color:rgb(9, 9, 9);translate:1px}}', ':root{--primary-fill:rgb(2, 0, 0)}'], '<button id=t data-key=primary data-reason=a>x</button>'), {fill: 'rgb(2, 0, 0)', translate: '40px'});
 // Starting and pressing are standard CSS. The same inputs serve both.
 await read([...all, rule('[data-reason~=a]', {duration: '10s', curve: 'linear'}), `@starting-style{${rule('[data-reason~=a]', {x: '100px', opacity: '0'})}}`], '');
 const enter = await page.evaluate(() => { document.body.innerHTML = '<p id=t data-reason=a>x</p>'; const t = document.querySelector('#t'); getComputedStyle(t).opacity; const a = t.getAnimations(); a.forEach(x => { x.pause(); x.currentTime = 5000; });

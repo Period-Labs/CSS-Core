@@ -1,6 +1,8 @@
-/* CSS Core 0.2.0-draft, reset. Optional: no other layer needs it (CC-12).
+/* CSS Core 0.2.0-draft, reset — reference implementation of contract css-core/0.2. Optional: no other layer needs it (CC-12).
  * Removes browser defaults only. It decides no look.
  * With Tailwind, use this or Preflight, not both. */
+/* The order of strength (CC-16). Each file states it, so that the files may load in any order. */
+@layer reset, base, components, css-core, utilities;
 @layer reset {
   *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

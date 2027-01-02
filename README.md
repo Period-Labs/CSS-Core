@@ -23,6 +23,12 @@
 
 `caution`はCSS Coreの語彙ではなく、[利用ベース層の例](examples/base.css)です。理由は、このようにCoreの外で、その理由が決める値だけを渡して定義します。
 
+レイヤーは次の順に強くなります。自分のレイヤーを先に読み込むページでは、最初にこの宣言を書いてください。
+
+```css
+@layer reset, base, components, css-core, utilities;
+```
+
 - [仕様（英語・正本）](docs/css-core-spec.md) / [日本語訳](translations/ja-JP/css-core-spec.md)
 - [役を3つにした理由と、退けた案](translations/ja-JP/2026-12-25-css-core-roles-decision.md)
 - [要素が理由を宣言することにした経緯と、退けた案](translations/ja-JP/2027-01-01-css-core-reasons-decision.md)

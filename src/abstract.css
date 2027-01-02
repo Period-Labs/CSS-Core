@@ -4,6 +4,8 @@
  * Holds no values. A brand supplies --<role>-ink, -fill and -line.
  * An element that declares no role is key, and is never touched.
  */
+/* The order of strength (CC-16). Each file states it, so that the files may load in any order. */
+@layer reset, base, components, css-core, utilities;
 @layer css-core.reset, css-core.role, css-core.hover, css-core.disabled, css-core.apply;
 
 /* A nested role never inherits another element's resolution. */

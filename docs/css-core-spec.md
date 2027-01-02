@@ -47,6 +47,14 @@ Out of scope: every value, every particular reason, layout, components, and whet
 
 Presentation refers to the other layers. They MUST NOT refer to it. Choosing a value is a value judgment, so values belong to the brand.
 
+### Order of layers
+
+```css
+@layer reset, base, components, css-core, utilities;
+```
+
+Later layers are stronger, and a style outside layers is stronger than all of them. Every file of CSS Core states this order, so the files may load in any order among themselves. A page whose own layers load before CSS Core, or which adds a layer such as `theme`, MUST state the whole order before anything else. CC-10, CC-12 and CC-16 hold under this order.
+
 ## Requirements
 
 CSS Core meets the roles, brand input, reasons, physical input, states, components, rules and conformance requirements below.
@@ -74,7 +82,7 @@ A brand may own any number of colors. CSS Core knows neither their number nor th
 
 A reason answers the question "why does it look, or move, this way?" It is the designer's, so CSS Core MUST NOT know the name or the number of reasons. A system defines each by supplying the physical inputs and role values that the reason decides, and only those.
 
-An element declares its reasons with `data-reason`, a list separated by spaces. An empty value declares none. A reason holds over the element and what is inside it, except for a displacement (see Motion).
+An element declares its reasons with `data-reason`, a list separated by spaces. An empty value declares none, and a value made only of spaces MUST NOT be used. A reason holds over the element and what is inside it, except for a displacement and its delay (see Motion).
 
 ```css
 [data-reason~="hospitable"]  { --motion-duration: 2s; --space-unit: 5.5px; }   /* over one scene */
@@ -95,16 +103,22 @@ A `felt` button in a `hospitable` scene takes its space from the scene and its t
 | effect | `--effect-surface`, `--effect-depth` |
 | motion | See below |
 
+`--font-ratio` is one step of the type scale: a size `n` steps up is `--font-size` multiplied by the ratio `n` times, and a step down divides it.
+
 ### Motion
 
-| Part | Variables | Reaches |
-|---|---|---|
-| displacement: how far from its own place | `--motion-x`, `--motion-y`, `--motion-z`, `--motion-rotate`, `--motion-opacity` | that element only |
-| start | `--motion-delay` | that element only |
-| time | `--motion-duration`, `--motion-curve` | everything inside |
-| viewing distance | `--motion-perspective`. Without it `z` has no effect | everything inside |
+| Part | Variables | Type | Reaches |
+|---|---|---|---|
+| displacement: how far from its own place | `--motion-x`, `--motion-y`, `--motion-z`, `--motion-rotate`, `--motion-opacity` | length for x, y and z; angle; number from 0 to 1 | that element only |
+| start | `--motion-delay` | time, with a unit even when zero | that element only |
+| time | `--motion-duration`, `--motion-curve` | time, with a unit even when zero; easing function | everything inside |
+| viewing distance | `--motion-perspective`. Without it `z` has no effect | length | everything inside |
 
 An element moves between its displacement and its own place. When it is displaced is a state, and states belong to HTML and CSS: `:active` while pressed, `@starting-style` on entering. CSS Core defines no names for them.
+
+The root element never moves. Its reasons supply values to what is inside it.
+
+A value of the wrong type is an error in the presentation, and MUST be detectable. CSS drops the declaration that reads it, so `--motion-x` and `--motion-y` may be lost together, and so may `--motion-duration` and `--motion-curve`. No other input is affected.
 
 ### States
 
@@ -135,15 +149,15 @@ A component that gives a role its own look SHOULD hold references, not values. A
 - **CC-10** The result MUST NOT depend on whether the brand or CSS Core loads first.
 - **CC-11** Key, every role, and every role changed by a reason SHOULD be distinguishable at rest, both from each other and from each other's hover. Identical looks MUST be detectable.
 - **CC-12** The reset is optional. Every other rule MUST hold without it.
-- **CC-13** A physical input not supplied MUST NOT be replaced by a value of CSS Core's choosing. The property falls back to its CSS initial or inherited value.
-- **CC-14** Reasons compose value by value. Removing one input MUST NOT change what the others do, except that `z` needs the viewing distance. A displacement MUST NOT reach another element.
+- **CC-13** A physical input not supplied MUST NOT be replaced by a value of CSS Core's choosing. As in CC-06, what would read it behaves as if it were not written.
+- **CC-14** Reasons compose value by value. Removing one input MUST NOT change what the others do, except that `z` needs the viewing distance, and the delay and the curve need the duration. A displacement MUST NOT reach another element.
 - **CC-15** Under `prefers-reduced-motion: reduce`, nothing travels, and nothing governed by a reason's time takes time. A component's own transition, where no reason supplies time, is the component's responsibility. Opacity still applies, because it may carry a state.
-- **CC-16** The order of strength is reset, components, CSS Core, utilities. A presentation layer MUST hold references only, and the same reasons MUST give the same look under each.
+- **CC-16** The order of strength is reset, components, CSS Core, utilities. A connection to a technology MUST hold references only, and the same reasons MUST give the same look under each connection. The values of reasons are kept apart from it.
 - **CC-17** An element that declares no reason MUST NOT be moved by CSS Core, even when motion values are supplied. A reason that supplies no value MUST be detectable.
 
 ### Conformance
 
-An implementation conforms when it passes every case in `conformance/vectors.json` in both load orders. CC-12 to CC-17 are examined by `conformance/layers.mjs`, and the second half of CC-17 by `conformance/reasons.mjs`. The implementation in `src/` is a replaceable reference. CC-11 and the second half of CC-06 concern a brand, and are examined by the brand check.
+An implementation conforms when it passes every case in `conformance/vectors.json` in both load orders, and every check in `conformance/layers.mjs`. The second half of CC-17, and values of the wrong type, concern a presentation and are examined by `conformance/reasons.mjs`. That one look holds under every technology can only be shown for the connections compared, which today is Tailwind CSS with plain CSS. The implementation in `src/` is a replaceable reference. CC-11 and the second half of CC-06 concern a brand, and are examined by the brand check.
 
 ## Limits
 

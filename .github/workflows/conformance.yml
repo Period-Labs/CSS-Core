@@ -31,6 +31,7 @@ jobs:
         run: |
           node conformance/reasons.mjs examples/reasons.html --click '[data-seat="0"]' --click '[data-act="ask"]'
           node conformance/reasons.mjs examples/two-brands.html
+          node conformance/reasons.mjs conformance/fixtures/reasons.html | diff conformance/fixtures/reasons.expected.txt -
         env:
           BROWSER: ${{ matrix.browser }}
       - name: Brand check on the examples

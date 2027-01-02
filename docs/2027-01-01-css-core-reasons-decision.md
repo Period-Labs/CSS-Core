@@ -33,6 +33,10 @@ An element declares a reason: the answer to "why this look, why this movement?" 
 | Separating how a change is understood from how it feels | Both answer the same question. They differ only in the range over which they hold |
 | A list of reasons in the Core | Reasons are the designer's, and have no fixed number |
 
+CSS Core is divided into four layers because their owners differ: the browser's defaults (reset), the meaning (abstract), what a value acts on (physical), and the values and the technology (presentation). Only the last may change from site to site.
+
+Where a reason supplies time, that time also replaces a component's own transition, colors included. CSS cannot add to a transition written elsewhere, only replace it, and one element should run on one time.
+
 ## Consequences
 
 - One element can answer to several reasons, each deciding part of its values. This is why motion is divided into x, y, z, rotation, opacity and time.

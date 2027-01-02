@@ -21,10 +21,10 @@
   --font-heading: var(--font-heading);
   --font-weight-strong: var(--font-heading-weight);
   --leading-body: var(--font-leading);
-  --text-small: calc(var(--font-size) * 0.875);
+  --text-small: calc(var(--font-size) / var(--font-ratio));
   --text-body: var(--font-size);
   --text-title: calc(var(--font-size) * var(--font-ratio));
-  --text-display: calc(var(--font-size) * var(--font-ratio) * var(--font-ratio) * var(--font-ratio));
+  --text-display: calc(var(--font-size) * var(--font-ratio) * var(--font-ratio));
   --shadow-depth: var(--effect-depth);
 }
 @utility border-shape { border-width: var(--shape-line); }

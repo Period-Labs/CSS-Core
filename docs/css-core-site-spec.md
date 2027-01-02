@@ -16,11 +16,13 @@ relations:
     target: css-core-site-system-decision
   - type: related_to
     target: css-core-plain-decision
+  - type: related_to
+    target: css-core-fields-decision
 ---
 
 # CSS Core Site System Specification
 
-Contract version: `css-core/0.4` (draft)
+Contract version: `css-core/0.5` (draft)
 
 ## Purpose
 
@@ -64,6 +66,7 @@ A style is a set of names and values. These are all the names. Each stands for t
 | `align` | `start`, `center`, `end` | `text-align` |
 | `space.outside` | 1 to 4 of: length, %, steps, `auto`. May be negative | `margin` |
 | `space.inside` | 1 to 4 of: length, %, steps. 0 or more | `padding` |
+| `space.between` | 1 or 2 of: length, %, steps. 0 or more | `gap` |
 | `effect.shadow` | any | `box-shadow` |
 | `effect.surface` | any | `background-image` |
 | `time.duration` | time or steps, 0 or more | `transition-duration` |
@@ -110,7 +113,7 @@ A style is a set of names and values. These are all the names. Each stands for t
 | `apply(styles...)` | A mixin. Combines the styles and emits them for the selector it stands in |
 | `style(styles...)` | One style, combined and examined |
 | `coloring($fill, $text, $line)` | The value of `coloring`. Any may be left out |
-| `text($family, $step, $weight, $leading, $tracking)` | The value of `text`, with the size given as a step |
+| `text($family, $step, $weight, $leading, $tracking)` | The value of `text`, with the size given as a step. The step may be given by `when()` |
 | `step($n)` | The size of text of step *n* |
 | `chars($n)` | *n* times `$text-size`: as wide as *n* full-width characters of step 0 |
 
@@ -178,7 +181,7 @@ Shapes: `$racetrack`, `$circle`, `$square`. Proportions, width over height: `$as
 
 **Tools.** They hold no look of their own and ask for what they need: `center-block`, `center-inside`, `wrapped-image`, `marker`, `edged-text`.
 
-**Plain.** `presentation/plain` is a Presentation for a site that has decided nothing: what its numbers rest on is in [its README](../presentation/plain/README.md). Every number in it is a multiple of nine origins, so a site writes only how it differs. It is a replaceable example of base and parts, not a default of CSS Core.
+**Plain.** `presentation/plain` is a Presentation for a site that has decided nothing: what its numbers rest on is in [its README](../presentation/plain/README.md). Every number in it is a multiple of an origin or a share in a mix of colors, so a site writes only how it differs. It also gives ways of laying out, and fields: places whose ground has its own color, where text, links, lines, cards and buttons follow. It is a replaceable example of base and parts, not a default of CSS Core.
 
 ## Print (concept only)
 
@@ -186,6 +189,7 @@ Nothing here is implemented. A site would give a color in two forms, for screen 
 
 ## Limits
 
+- `space.between` does nothing unless the element lays out what is inside with grid, flex or columns. The contract does not hold `display`, and CSS Core does not check this.
 - One element has one time.
 - A property CSS cannot blend, such as `text-align` or an image, changes at once.
 - What `disabled` and `enter` both write is not part of a disabled element's entrance.
@@ -194,8 +198,8 @@ Nothing here is implemented. A site would give a color in two forms, for screen 
 - CSS Core does not judge contrast, or whether a tone suits its purpose.
 - Browsers without `@starting-style` show the element at once, without an entrance.
 
-The roles and reasons declared in HTML ([css-core/0.2](css-core-spec.md)) remain available and are optional. The site system does not need them. The two are separate contracts: conformance to `css-core/0.4` does not include `css-core/0.2`, nor the reverse.
+The roles and reasons declared in HTML ([css-core/0.2](css-core-spec.md)) remain available and are optional. The site system does not need them. The two are separate contracts: conformance to `css-core/0.5` does not include `css-core/0.2`, nor the reverse.
 
 ## Conformance
 
-`conformance/site.mjs` examines SS-01 to SS-14. `SCSS=folder` examines another Sass implementation in place of `scss/`. It offers the interface above from the folder, and the functions of `scss/colors/_names.scss` from `colors/names`. An implementation conforms to `css-core/0.4` when every check passes. The library is examined as well where it is supplied whole. `conformance/plain.mjs` examines the plain Presentation, and is not part of conformance.
+`conformance/site.mjs` examines SS-01 to SS-14. `SCSS=folder` examines another Sass implementation in place of `scss/`. It offers the interface above from the folder, and the functions of `scss/colors/_names.scss` from `colors/names`. An implementation conforms to `css-core/0.5` when every check passes. The library is examined as well where it is supplied whole. `conformance/plain.mjs` examines the plain Presentation, and is not part of conformance.

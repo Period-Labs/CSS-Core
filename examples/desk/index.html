@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>受付台帳（見本）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600&amp;display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<header><strong>受付台帳</strong><nav aria-label="画面"><ul><li><a href="#" aria-current="page">今日</a></li><li><a href="#">予約</a></li><li><a href="#">お客様</a></li><li><a href="#">集計</a></li></ul></nav></header>
+<main>
+<div class="top"><h1>1月8日（金）</h1><p class="tools"><button class="quiet">前の日</button> <button class="quiet">次の日</button> <button>受付を追加</button></p></div>
+<dl class="sum"><div><dt>予約</dt><dd>24</dd></div><div><dt>来店ずみ</dt><dd>9</dd></div><div><dt>待っている人</dt><dd>3</dd></div><div><dt>平均の待ち時間</dt><dd>12分</dd></div></dl>
+<div class="work"><div class="ledger"><form class="filter"><label>さがす <input type="search" placeholder="名前、番号"></label><label>担当 <select><option>全員</option><option>佐藤</option><option>中村</option></select></label><label>状態 <select><option>すべて</option><option>待っている</option></select></label></form>
+<table><thead><tr><th>番号</th><th>時刻</th><th>名前</th><th>用件</th><th>担当</th><th>状態</th></tr></thead><tbody>
+<tr><td>109</td><td>10:00</td><td>山口 健</td><td>更新の手続き</td><td>佐藤</td><td><span data-state="done">すみ</span></td></tr>
+<tr><td>110</td><td>10:15</td><td>小林 由美</td><td>はじめての相談</td><td>中村</td><td><span data-state="now">応対中</span></td></tr>
+<tr aria-selected="true"><td>111</td><td>10:30</td><td>岡田 翔</td><td>書類の受け取り</td><td>佐藤</td><td><span data-state="late">15分待ち</span></td></tr>
+<tr><td>112</td><td>10:30</td><td>井上 さくら</td><td>住所の変更</td><td>未定</td><td><span data-state="wait">待っている</span></td></tr>
+<tr><td>113</td><td>10:45</td><td>森 大輔</td><td>更新の手続き</td><td>中村</td><td><span data-state="wait">待っている</span></td></tr>
+<tr><td>114</td><td>11:00</td><td>清水 里奈</td><td>はじめての相談</td><td>佐藤</td><td><span>予約</span></td></tr>
+<tr><td>115</td><td>11:15</td><td>藤田 誠</td><td>再発行</td><td>未定</td><td><span>予約</span></td></tr>
+<tr><td>116</td><td>11:30</td><td>西村 花</td><td>更新の手続き</td><td>中村</td><td><span>予約</span></td></tr></tbody></table></div>
+<aside><h2>111　岡田 翔</h2><dl><dt>用件</dt><dd>書類の受け取り</dd><dt>前回</dt><dd>12月3日、更新の手続き</dd></dl><form><label>担当 <select><option>佐藤</option><option>中村</option></select></label><label>覚え書き <textarea rows="3">本人確認の書類を預かり中</textarea></label><label><input type="checkbox" checked> 書類を渡した</label><p><button>応対を始める</button> <button class="quiet">呼び出す</button> <button disabled>終える</button></p></form></aside></div>
+</main><footer><small>架空の業務画面です（CSS Coreの見本）</small></footer></body></html>

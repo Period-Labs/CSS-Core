@@ -10,7 +10,7 @@ $looks: (
   text: (family: any, size: size, weight: weight, leading: leading, tracking: number),
   shape: (radius: corner, ratio: ratio, line: thickness),
   align: align,
-  space: (outside: outside, inside: inside),
+  space: (outside: outside, inside: inside, between: between),
   effect: (shadow: any, surface: any),
 );
 $motion: (x: distance, y: distance, z: depth, perspective: away, rotate: angle, opacity: opacity);
@@ -65,6 +65,7 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
   @if $type == any or reference($v) { @return true; }
   @if $type == outside { @return -is-space($v, true); }
   @if $type == inside { @return -is-space($v, false); }
+  @if $type == between { @return -is-space($v, false) and list.length($v) < 3; }
   @if $type == color { @return meta.type-of($v) == color or -word($v, (currentcolor,)); }
   @if $type == align { @return -word($v, (start, center, end)); }
   @if $type == curve { @return -word($v, (linear, ease, ease-in, ease-out, ease-in-out)); }

@@ -140,7 +140,17 @@ button { @include base.apply(base.$button); }
 
 **和名**：`scss/colors/ja`に145色を両方の系列で入れています。canonicalの出典はJIS Z 8102です。JISが示すのはsRGBではなくマンセル値なので、canonicalの値は換算値であり、JISが示した値ではありません。出典、換算方法、不確かな値は[`scss/colors/ja.md`](../../scss/colors/ja.md)にあります。
 
-**道具**：自分の見た目を持たず、必要な値は使う側から受け取ります。`room-below`、`room-above`、`room-between`（`room`を付けた一番近い要素の幅で分ける）、`below`、`above`、`between`（ページの幅で分ける）、`center-block`、`center-inside`、`wrapped-image`、`marker`、`edged-text`があります。幅はどちらも、下限を含み、上限を含みません。単位のない数は文字数です。
+**道具**：自分の見た目を持たず、必要な値は使う側から受け取ります。`room-below`、`room-above`、`room-between`（`room`を付けた一番近い要素の幅で分ける）、`below`、`above`、`between`（ページの幅で分ける）、`center-block`、`center-inside`、`wrapped-image`、`marker`、`edged-text`があります。
+
+幅は単位を付けて書きます。単位のない数はビルドを止めます。下限は含み、上限は含みません。
+
+| 書き方 | `room-below`などでの意味 | `below`などでの意味 |
+|---|---|---|
+| `20em` | その場所の全角20文字分。文字の大きさに従う | 利用者がブラウザで決めた文字の大きさの20倍。サイトの文字の大きさは関係しない |
+| `chars(20)` | サイトの文字で20文字分。文字の大きさが`var()`なら止まる | サイトの文字で20文字分。文字の大きさが`var()`なら止まる |
+| `320px`、`$hd-ss` | 固定。文字を大きくしても変わらない | 同じ |
+
+`room`は、グリッドのマスや章のように、自分で幅を持つ要素に付けます。中身で幅が決まる要素に付けると、幅が0につぶれます。指定が効くのは`room`の中にあるもので、`room`を付けた要素そのものには効きません。`room`を付けた要素がどこにもなければ、何も起きません。
 
 ## Print（印刷、構想のみ）
 

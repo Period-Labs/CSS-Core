@@ -150,7 +150,17 @@ Shapes: `$racetrack`, `$circle`, `$square`. Proportions, width over height: `$as
 
 **Japanese color names.** `scss/colors/ja` supplies 145 names in both series. The canonical source is JIS Z 8102, which gives Munsell values rather than sRGB. Canonical values are therefore conversions, not values stated by JIS. Sources, method and uncertain values are in [`scss/colors/ja.md`](../scss/colors/ja.md).
 
-**Tools.** They hold no look of their own and ask for what they need: `room-below`, `room-above` and `room-between` (the width of the nearest element marked with `room`), `below`, `above` and `between` (the width of the page; for both, the lower end is included, the upper is not, and a number without a unit counts characters), `center-block`, `center-inside`, `wrapped-image`, `marker`, `edged-text`.
+**Tools.** They hold no look of their own and ask for what they need: `room-below`, `room-above` and `room-between` (the width of the nearest element marked with `room`), `below`, `above` and `between` (the width of the page), `center-block`, `center-inside`, `wrapped-image`, `marker`, `edged-text`.
+
+A width is given with its unit, and a number without one stops the build. The lower end is included, the upper is not.
+
+| Written | In `room-below` and its like | In `below` and its like |
+|---|---|---|
+| `20em` | 20 full-width characters of the text there. Follows its size | 20 times the size the reader has set in the browser, whatever size the site gives its text |
+| `chars(20)` | The same, by the text of the site. Stops where that is `var()` | 20 full-width characters of the text of the site. Stops where that is `var()` |
+| `320px`, `$hd-ss` | Fixed. Does not follow larger text | The same |
+
+`room` is for an element that has a width of its own, such as a grid cell or a section. An element whose content gives it its width collapses to 0. The rules reach what is inside the room, not the room itself, and do nothing where no element is marked.
 
 ## Print (concept only)
 

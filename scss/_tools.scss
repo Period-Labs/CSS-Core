@@ -1,29 +1,31 @@
 @use 'sass:math';
 @use 'sass:meta';
-@use 'config';
+@use 'sass:string';
 @use 'contract';
-@use 'system';
 
 // Tools. They hold no look of their own: what they need is asked for.
-// By the room an element has, in characters. `room` marks what is measured; the rules are for what is inside it.
-// The limit follows the size of text there, also when that changes in the browser.
-@mixin room { container-type: inline-size; }
-@function -em($n) { @if meta.type-of($n) == number and math.is-unitless($n) { @return $n * 1em; } @return $n; }
-@mixin room-below($n) { @container (width < #{-em($n)}) { @content; } }
-@mixin room-above($n) { @container (width >= #{-em($n)}) { @content; } }
-@mixin room-between($from, $to) { @container (#{-em($from)} <= width < #{-em($to)}) { @content; } }
-
-// By the width of the whole page, in characters or as a length. CSS cannot read var() here.
-@function -page($n) {
-  @if meta.type-of($n) == number and math.is-unitless($n) {
-    @if contract.reference(config.$text-size) { @error 'CSS Core: the width of a page cannot follow #{config.$text-size}. Use room-below() and its like, or a length.'; }
-    @return system.chars($n);
-  }
-  @return $n;
+// A width is given with its unit: 20em, 320px, $hd-ss. CSS does not read var() here.
+@function -width($w, $tool, $example) {
+  $text: meta.inspect($w);
+  @if string.index($text, 'var(') { @error 'CSS Core: #{$tool}() cannot follow #{$text}. CSS does not read var() in a condition. #{$example}'; }
+  @if contract.reference($w) or (contract.is-length($w) and not math.is-unitless($w) and $w > 0 * $w) { @return $w; }
+  @error 'CSS Core: #{$tool}() takes a width with its unit, not #{$text}. #{$example}';
 }
-@mixin below($n) { @media (width < #{-page($n)}) { @content; } }
-@mixin above($n) { @media (width >= #{-page($n)}) { @content; } }
-@mixin between($from, $to) { @media (#{-page($from)} <= width < #{-page($to)}) { @content; } }
+$-room: 'Write 20em for 20 full-width characters of the text there, or a length such as 320px.';
+$-page: 'Write a length such as 640px, or chars(40) for 40 full-width characters of the text of the site.';
+
+// By the room an element has. `room` marks what is measured; the rules are for what is inside it.
+// em is the size of text there, so the limit follows it, also when it changes in the browser.
+// `room` is for an element that has a width of its own: its content no longer gives it one.
+@mixin room { container-type: inline-size; }
+@mixin room-below($w) { @container (width < #{-width($w, room-below, $-room)}) { @content; } }
+@mixin room-above($w) { @container (width >= #{-width($w, room-above, $-room)}) { @content; } }
+@mixin room-between($from, $to) { @container (#{-width($from, room-between, $-room)} <= width < #{-width($to, room-between, $-room)}) { @content; } }
+
+// By the width of the whole page. em here is what the reader has set in the browser, whatever size the site gives its text.
+@mixin below($w) { @media (width < #{-width($w, below, $-page)}) { @content; } }
+@mixin above($w) { @media (width >= #{-width($w, above, $-page)}) { @content; } }
+@mixin between($from, $to) { @media (#{-width($from, between, $-page)} <= width < #{-width($to, between, $-page)}) { @content; } }
 
 // A block in the middle, no wider than $max.
 @mixin center-block($max) { max-width: $max; margin-inline: auto; }

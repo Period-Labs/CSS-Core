@@ -51,7 +51,8 @@ CSS Coreは見た目を決めないので、それだけでは文章が並ぶだ
 
 ```scss
 .side { @include core.room; }                                  // この場所の幅を測る
-@include core.room-below(20) { .card { display: block; } }     // 20文字分より狭ければ
+@include core.room-below(20em) { .card { display: block; } }   // その場所の文字で20文字分より狭ければ
+@include core.below(640px) { nav { display: none; } }          // ページ全体の幅で分けるとき
 img.hero { max-width: core.$fhd-ls; }                          // フルHDの長辺。短辺は $fhd-ss
 ```
 

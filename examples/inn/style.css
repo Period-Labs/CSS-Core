@@ -346,6 +346,7 @@ section {
   min-height: 92svh;
   padding-block: calc(var(--plain-text) * 5);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   justify-items: end;
   gap: calc(var(--plain-text) * 2);

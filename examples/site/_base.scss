@@ -1,0 +1,44 @@
+// base：サイトの決まりを、一度だけ書く。
+@use 'sass:map';
+@use 'tones/refined' as tone;
+@use 'colors' as 色名;
+@forward '../../scss' with ($unit: 1em, $text-size: 1rem, $ratio: tone.$ratio);
+@use '../../scss' as core;
+
+// 色
+$key-color: 色名.color('暖簾の藍');
+$ground: #f3f6f7;
+$ink: #1d2b31;
+$key: core.coloring($fill: $key-color, $text: white, $line: $key-color);
+$plain: core.coloring($fill: white, $text: $ink, $line: #7b8b92);
+
+// 文字
+$serif: 'Shippori Mincho', serif;
+$heading: core.text($family: $serif, $step: 2, $weight: 500, $leading: 1.5);
+
+// 部品
+$page: core.style((
+  coloring: core.coloring($fill: $ground, $text: $ink),
+  text: tone.$text,
+));
+$button: core.style((
+  coloring: $key,
+  text: core.text($step: 0, $weight: 700),
+  shape: map.merge(core.$racetrack, (line: 1px)),
+  align: center,
+  space: (inside: .5 1.5),
+  time: (duration: .15s),
+  hover: (coloring: (fill: #0c3a4c)),
+  press: (motion: (z: -60px, perspective: 500px), time: (duration: .1s)),
+  disabled: (coloring: (fill: #d9e0e3, text: #55646b, line: #d9e0e3)),
+));
+$button-plain: core.style($button, (coloring: $plain, hover: (coloring: (fill: #dfe9ed))));
+$card: core.style((
+  coloring: $plain,
+  shape: map.merge(tone.$shape, (line: 1px)),
+  space: (inside: tone.$room),
+));
+$welcome: core.style((
+  time: tone.$welcome,
+  enter: (motion: (y: 6px, opacity: 0)),
+));

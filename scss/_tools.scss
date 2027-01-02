@@ -1,0 +1,16 @@
+// Tools. They hold no look of their own: what they need is asked for.
+@mixin below($width) { @media (width < $width) { @content; } }
+@mixin above($width) { @media (width >= $width) { @content; } }
+@mixin between($from, $to) { @media ($from <= width < $to) { @content; } }
+
+// A block in the middle, no wider than $max.
+@mixin center-block($max) { max-width: $max; margin-inline: auto; }
+// What is inside, in the middle both ways.
+@mixin center-inside { display: grid; place-items: center; }
+// An image as wide as what holds it.
+@mixin wrapped-image { display: block; width: 100%; height: auto; }
+
+// The stroke of a highlighter under text.
+@mixin marker($color, $thickness) { background-image: linear-gradient(transparent calc(100% - #{$thickness}), $color 0); }
+// An edge around letters.
+@mixin edged-text($color, $thickness) { -webkit-text-stroke: calc(2 * #{$thickness}) $color; paint-order: stroke fill; }

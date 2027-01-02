@@ -1,5 +1,67 @@
 # CSS Core
 
+サイトの決まりを`base`に一度だけ書き、`parts`からは名前で呼ぶだけにするための仕組みです。CSS Coreが持つのは、仕組みと、書いてよい名前（契約）です。レーストラック形やフルHDのように誰にとっても同じ定義と、和名は、契約の外のライブラリとして添えています。キーカラーや「上質」などの見た目は持ちません。
+
+```scss
+// base.scss   サイトの決まり
+@forward 'css-core/scss' with ($unit: 1em);
+@use 'css-core/scss' as core;
+
+$key: core.coloring($fill: #14536b, $text: white);
+$button: core.style((
+  coloring: $key,
+  shape: core.$racetrack,
+  space: (inside: .5 1.5),
+  hover: (coloring: (fill: #0c3a4c)),
+));
+```
+
+```scss
+// parts.scss   名前を呼ぶだけ
+@use 'base';
+button { @include base.apply(base.$button); }
+```
+
+契約にない名前や型の違う値を書くと、使える名前を示してビルドが止まります。余白の基準（`$unit`）のようにサイトが決める値は、決めずに使うと止まります。出力は普通のCSSです。
+
+使うときは、サイトのフォルダに`css-core`という名前で置きます。
+
+```sh
+git clone https://github.com/Period-Labs/CSS-Core css-core
+npm install sass
+npx sass -I . parts.scss parts.css
+```
+
+### 和名
+
+145色を、JISからの換算値（`canonical`）と、Webで見慣れた値（`compatible`）の2系列で持っています（[出典](scss/colors/ja.md)）。サイトは自分のセットを重ねられます。
+
+```scss
+// colors.scss   このサイトの色名
+@forward 'css-core/scss/colors/ja' with (
+  $prefer: compatible,
+  $own: (
+    '藍色': canonical,      // この色だけ系列を変える
+    '桜色': #fbe4e6,        // サイト独自の値にする
+    '暖簾の藍': #14536b,    // 名前を足す
+  )
+);
+```
+
+`@use 'colors' as 色名;`で読み込み、`色名.$藍色`や`色名.color('暖簾の藍')`で使います。
+
+- [仕様（英語・正本）](docs/css-core-site-spec.md) / [日本語訳](translations/ja-JP/css-core-site-spec.md)
+- [この形にした理由と、退けた案](translations/ja-JP/2027-01-02-css-core-site-system-decision.md)
+- [見本サイト](examples/site/)：[トーン「上質」](examples/site/tones/_refined.scss)、[色名](examples/site/_colors.scss)、[base](examples/site/_base.scss)、[parts](examples/site/parts.scss)
+
+```sh
+npm install --no-save sass playwright && npx playwright install chromium
+npx sass --no-source-map examples/site/parts.scss examples/site/parts.css
+node conformance/site.mjs    # 適合テスト（サイトシステム）
+```
+
+## 任意：HTMLで役と理由を宣言する
+
 要素がデザインの中でどういう位置にあるかに名前を与え、どこでも同じように振る舞わせるCoreです。見た目も、役の選び方も決めません。「なぜこの見た目、この動きなのか」という理由を要素に宣言し、6つの入力（形状、余白、色、文字、効果、動き）の値に結びつけます。
 
 | 役 | 位置 | HTML |
@@ -36,7 +98,6 @@
 - [2ブランドの例](examples/two-brands.html)
 
 ```sh
-npm install playwright && npx playwright install chromium
 node conformance/run.mjs    # 適合テスト（役）
 node conformance/layers.mjs    # 適合テスト（層、理由、動き）
 node conformance/reasons.mjs examples/reasons.html --click '[data-seat="0"]'    # 値のない理由の検出

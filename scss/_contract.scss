@@ -1,0 +1,99 @@
+// The contract: the names a site may write, and the type of each value. The specification defines both.
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:meta';
+@use 'sass:math';
+@use 'sass:string';
+
+$looks: (
+  coloring: (fill: color, text: color, line: color),
+  text: (family: any, size: size, weight: weight, leading: leading, tracking: number),
+  shape: (radius: size, ratio: ratio, line: thickness),
+  align: align,
+  space: (outside: outside, inside: inside),
+  effect: (shadow: any, surface: any),
+);
+$motion: (x: distance, y: distance, z: depth, perspective: thickness, rotate: angle, opacity: opacity);
+$time: (duration: duration, curve: curve, delay: time);
+$state: map.merge($looks, (motion: $motion));
+$contract: map.merge($looks, (
+  time: $time,
+  hover: map.merge($state, (time: $time)),
+  press: map.merge($state, (time: $time)),
+  disabled: map.merge($state, (time: $time)),
+  enter: $state,
+));
+
+$lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'cap', 'rcap', 'ch', 'rch', 'ic', 'ric', 'lh', 'rlh',
+  'vw', 'vh', 'vi', 'vb', 'vmin', 'vmax', 'svw', 'svh', 'svi', 'svb', 'svmin', 'svmax', 'lvw', 'lvh', 'lvi', 'lvb', 'lvmin', 'lvmax',
+  'dvw', 'dvh', 'dvi', 'dvb', 'dvmin', 'dvmax', 'cqw', 'cqh', 'cqi', 'cqb', 'cqmin', 'cqmax');
+
+// A word written without quotes.
+@function -word($v, $words) {
+  @return meta.type-of($v) == string and string.slice(meta.inspect($v), 1, 1) != '"' and list.index($words, string.to-lower-case($v)) != null;
+}
+// var(), calc() and every other function are left to CSS.
+@function reference($v) {
+  @if meta.type-of($v) == calculation { @return true; }
+  @if meta.type-of($v) != string { @return false; }
+  $s: meta.inspect($v); // a quoted string ends with its quote
+  $open: string.index($s, '(');
+  @return $open != null and $open > 1 and string.slice($s, -1) == ')';
+}
+@function -unit($v, $units) { @return list.index($units, string.to-lower-case(math.unit($v))) != null; }
+@function is-length($v, $percent: false, $negative: false) {
+  @if meta.type-of($v) != number or (not $negative and $v < 0 * $v) { @return false; }
+  @return $v == 0 and math.is-unitless($v) or -unit($v, $lengths) or ($percent and math.unit($v) == '%');
+}
+@function -is-space($v, $outside) {
+  @if meta.type-of($v) == map or list.length($v) < 1 or list.length($v) > 4 or list.separator($v) == comma { @return false; }
+  @each $x in $v {
+    $steps: meta.type-of($x) == number and math.is-unitless($x) and ($outside or $x >= 0);
+    @if not (reference($x) or $steps or is-length($x, true, $outside) or ($outside and -word($x, (auto,)))) { @return false; }
+  }
+  @return true;
+}
+@function -fits($type, $v) {
+  @if $type == any or reference($v) { @return true; }
+  @if $type == outside { @return -is-space($v, true); }
+  @if $type == inside { @return -is-space($v, false); }
+  @if $type == color { @return meta.type-of($v) == color or -word($v, (currentcolor,)); }
+  @if $type == align { @return -word($v, (start, center, end)); }
+  @if $type == curve { @return -word($v, (linear, ease, ease-in, ease-out, ease-in-out)); }
+  @if $type == weight and -word($v, (normal, bold)) { @return true; }
+  @if meta.type-of($v) != number { @return false; }
+  @if $type == size { @return is-length($v, true); }
+  @if $type == thickness { @return is-length($v); }
+  @if $type == distance { @return is-length($v, true, true); }
+  @if $type == depth { @return is-length($v, false, true); }
+  @if $type == angle { @return -unit($v, ('deg', 'grad', 'rad', 'turn')); }
+  @if $type == time or $type == duration { @return -unit($v, ('s', 'ms')) and ($type == time or $v >= 0s); }
+  @if not math.is-unitless($v) { @return false; }
+  @if $type == number { @return true; }
+  @if $type == leading { @return $v >= 0; }
+  @if $type == ratio { @return $v > 0; }
+  @if $type == weight { @return $v >= 1 and $v <= 1000; }
+  @if $type == opacity { @return $v >= 0 and $v <= 1; }
+  @error 'CSS Core: no type is named "#{$type}".';
+}
+
+@function check($value, $contract: $contract, $path: '') {
+  @if meta.type-of($value) != map and $value != () {
+    $at: 'a style';
+    @if $path != '' { $at: '"#{$path}"'; }
+    @error 'CSS Core: #{$at} takes names and values, in parentheses. Use: #{map.keys($contract)}.';
+  }
+  @each $name, $v in $value {
+    $at: $name;
+    @if $path != '' { $at: '#{$path}.#{$name}'; }
+    @if not map.has-key($contract, $name) {
+      @error 'CSS Core: "#{$at}" is not in the contract. Use: #{map.keys($contract)}.';
+    }
+    $type: map.get($contract, $name);
+    @if $v != null {
+      @if meta.type-of($type) == map { $_: check($v, $type, $at); }
+      @else if not -fits($type, $v) { @error 'CSS Core: "#{$at}" takes a value of type #{$type}, not #{meta.inspect($v)}.'; }
+    }
+  }
+  @return $value;
+}

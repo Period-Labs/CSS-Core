@@ -1,0 +1,13 @@
+// Generated from names.csv by tools/build-names.mjs. Do not edit. Sources: names.md
+@use '../../scss/colors/names' as names;
+$prefer: canonical !default;  // the series for the whole site: canonical or compatible
+$own: () !default;            // the site's own: name: color, or name: series
+$names: (
+  '見本色': (canonical: #111111, compatible: #222222),
+  '片方色': (canonical: #333333),
+);
+$own: names.check-own($names, $own);
+@function color($name, $from: null) { @return names.pick($names, $own, $name, $from, $prefer); }
+@function source($name, $from: null) { @return names.source($names, $own, $name, $from, $prefer); }
+$見本色: color('見本色');
+$片方色: color('片方色');

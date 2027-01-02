@@ -1,0 +1,24 @@
+// Presets: shared definitions, a library outside the contract.
+// A value belongs here only when it is defined elsewhere, so that changing it would make its name false.
+@use 'sass:math';
+
+// Shapes
+$racetrack: (radius: 9999px);
+$circle: (radius: 50%, ratio: 1);
+$square: (radius: 0, ratio: 1);
+
+// Proportions, width over height as in aspect-ratio
+$aspect-sd: math.div(4, 3);
+$aspect-hd: math.div(16, 9);
+$aspect-scope: math.div(12, 5);
+$aspect-photo: math.div(3, 2);
+$aspect-silver: math.sqrt(2);
+$aspect-golden: math.div(1 + math.sqrt(5), 2);
+
+// Widths of screens
+$screen-vga: 640px;
+$screen-hd: 1280px;
+$screen-full-hd: 1920px;
+$screen-wqhd: 2560px;
+$screen-uhd-4k: 3840px;
+$screen-dci-4k: 4096px;

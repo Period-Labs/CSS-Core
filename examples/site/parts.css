@@ -1,0 +1,201 @@
+@charset "UTF-8";
+/* CSS Core 0.2.0-draft, reset — reference implementation of contract css-core/0.2. Optional: no other layer needs it (CC-12).
+ * Removes browser defaults only. It decides no look.
+ * With Tailwind, use this or Preflight, not both. */
+/* The order of strength (CC-16). Each file states it, so that the files may load in any order. */
+@layer reset, base, components, css-core, utilities;
+@layer reset {
+  *, ::before, ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  a {
+    color: inherit;
+  }
+  img, svg, video, canvas {
+    display: block;
+    max-width: 100%;
+  }
+  button, input, select, textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: transparent;
+    border-radius: 0;
+  }
+}
+body {
+  background-color: #f3f6f7;
+  color: #1d2b31;
+  line-height: 2;
+  letter-spacing: 0.04em;
+}
+
+main {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 3rem 1.25rem;
+}
+
+h1 {
+  margin: 0 0 0.5em;
+  font-family: "Shippori Mincho", serif;
+  font-size: 1.776889rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.welcome p {
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: 2s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.25, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome p {
+    transition-property: none;
+  }
+}
+@starting-style {
+  .welcome p {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .welcome p {
+      translate: 0 6px;
+    }
+  }
+}
+
+.welcome p:nth-child(2) {
+  transition-delay: 1s;
+}
+
+.card {
+  background-color: white;
+  color: #1d2b31;
+  border-color: #7b8b92;
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 2px;
+  padding: 1em 2.5em;
+  margin-top: 2rem;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+button {
+  background-color: #14536b;
+  color: white;
+  border-color: #14536b;
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 9999px;
+  text-align: center;
+  padding: 0.5em 1.5em;
+  font-size: 1rem;
+  font-weight: 700;
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition-property: none;
+  }
+}
+@media (hover: hover) {
+  button:where(:not(:disabled, [aria-disabled=true])):hover {
+    background-color: #0c3a4c;
+  }
+}
+button:where(:not(:disabled, [aria-disabled=true])):active {
+  transition-duration: 0.1s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:where(:not(:disabled, [aria-disabled=true])):active {
+    transform: perspective(500px) translateZ(-60px);
+  }
+}
+button:is(:disabled, [aria-disabled=true]) {
+  background-color: #d9e0e3;
+  color: #55646b;
+  border-color: #d9e0e3;
+}
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button.plain {
+  background-color: white;
+  color: #1d2b31;
+  border-color: #7b8b92;
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 9999px;
+  text-align: center;
+  padding: 0.5em 1.5em;
+  font-size: 1rem;
+  font-weight: 700;
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  button.plain {
+    transition-property: none;
+  }
+}
+@media (hover: hover) {
+  button.plain:where(:not(:disabled, [aria-disabled=true])):hover {
+    background-color: #dfe9ed;
+  }
+}
+button.plain:where(:not(:disabled, [aria-disabled=true])):active {
+  transition-duration: 0.1s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button.plain:where(:not(:disabled, [aria-disabled=true])):active {
+    transform: perspective(500px) translateZ(-60px);
+  }
+}
+button.plain:is(:disabled, [aria-disabled=true]) {
+  background-color: #d9e0e3;
+  color: #55646b;
+  border-color: #d9e0e3;
+}
+.portrait {
+  background-color: #14536b;
+  color: white;
+  border-color: #14536b;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+}
+
+@media (width < 30rem) {
+  main {
+    padding-top: 2rem;
+  }
+}

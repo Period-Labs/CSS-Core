@@ -123,23 +123,19 @@ A condition is a width of the room an element has, or of the page:
 | `room-below(w)`, `room-above(w)`, `room-between(from, to)` | The nearest element around it marked with the mixin `room` |
 | `below(w)`, `above(w)`, `between(from, to)` | The page |
 
-`when(condition, then, else)` gives a value of the contract that depends on one: `space: (inside: when(room-below(20em), .5, 1))`. Without `else`, nothing is written where the condition does not hold. It stands for one value, not a group, and does not stand inside another `when`. Where several conditions hold, they are written in the order of the names in the style.
+`when(condition, then, else)` gives a value of the contract that depends on one: `space: (inside: when(room-below(20em), .5, 1))`. Without `else`, nothing is written where the condition does not hold. It stands for one value, not a group, and does not stand inside another `when`. Where several conditions hold, each value follows its own.
 
 Each condition is also a mixin of the same name, for rules of any kind: `@include room-below(20em) { … }`.
 
-A width is given with its unit, and a number without one stops the build. The lower end is included, the upper is not.
+A width is given with its unit, and a number without one stops the build, except 0. So does a range whose first width is not the smaller. The lower end is included, the upper is not.
 
 | Written | In `room-below` and its like | In `below` and its like |
 |---|---|---|
 | `20em` | 20 full-width characters of the text there. Follows its size | 20 times the size the reader has set in the browser, whatever size the site gives its text |
-| `chars(20)` | The same, by the text of the site. Stops where that is `var()` | 20 full-width characters of the text of the site. Stops where that is `var()` |
+| `chars(20)` | The same, by the text of the site. Stops where that is `var()` | 20 full-width characters of the text of the site. Stops where that is `var()`. Where `$text-size` is in `rem` and the site gives `html` a size of its own, it is off by that much, because CSS counts `rem` here from the reader's setting |
 | `320px`, `$hd-ss` | Fixed. Does not follow larger text | The same |
 
 `room` is for an element that has a width of its own, such as a grid cell or a section. An element whose content gives it its width collapses to 0. The rules reach what is inside the room, not the room itself, and do nothing where no element is marked.
-
-## Print (concept only)
-
-Nothing here is implemented. A site would give a color in two forms, for screen and for print, without automatic conversion between them, because the result depends on ink, paper and press. The site would also set the limit on total ink. Browsers print with the screen's colors and do not support `device-cmyk()`, so CMYK output needs a dedicated formatter.
 
 ### Layers
 
@@ -183,6 +179,10 @@ Shapes: `$racetrack`, `$circle`, `$square`. Proportions, width over height: `$as
 **Tools.** They hold no look of their own and ask for what they need: `center-block`, `center-inside`, `wrapped-image`, `marker`, `edged-text`.
 
 **Plain.** `presentation/plain` is a Presentation for a site that has decided nothing: what its numbers rest on is in [its README](../presentation/plain/README.md). Every number in it is a multiple of nine origins, so a site writes only how it differs. It is a replaceable example of base and parts, not a default of CSS Core.
+
+## Print (concept only)
+
+Nothing here is implemented. A site would give a color in two forms, for screen and for print, without automatic conversion between them, because the result depends on ink, paper and press. The site would also set the limit on total ink. Browsers print with the screen's colors and do not support `device-cmyk()`, so CMYK output needs a dedicated formatter.
 
 ## Limits
 

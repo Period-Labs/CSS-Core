@@ -52,6 +52,8 @@ CSS Coreは見た目を決めないので、それだけでは文章が並ぶだ
 幅で変わる値は、値の中に書けます。`base`に書いておけば、`parts`は名前を呼ぶだけで済みます。
 
 ```scss
+@use 'css-core/scss' as core with ($unit: 1em);
+
 $card: core.style((
   space: (inside: core.when(core.room-below(20em), .5, 1)),   // 置かれた場所が20文字分より狭ければ.5、そうでなければ1
 ));

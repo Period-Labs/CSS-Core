@@ -169,21 +169,40 @@ $-more: (
   }
   @return $out;
 }
-// Movement is written whole, so what does not depend on the condition comes along.
+// Two names that come out as one property are written together, so the other one comes along.
+$-pairs: ((x, y), (z, perspective));
 @function -only($m, $condition) {
   $out: ();
   @each $group, $v in $m {
     @if not list.index((hover, press, disabled, enter), $group) { $out: map.set($out, $group, -under($v, $condition)); }
   }
   $out: -given($out);
-  @if map.get($out, motion) { $out: map.set($out, motion, map.merge(-given(-under(map.get($m, motion), null)), map.get($out, motion))); }
+  @each $a, $b in $-pairs {
+    $one: map.get($out, motion, $a);
+    $other: map.get($out, motion, $b);
+    @if $one != null and $other == null { $out: map.deep-merge($out, (motion: ($b: -under(map.get($m, motion, $b), null)))); }
+    @if $other != null and $one == null { $out: map.deep-merge($out, (motion: ($a: -under(map.get($m, motion, $a), null)))); }
+  }
   @return $out;
+}
+// Where the two have different conditions, both may hold at once.
+@mixin -both($m) {
+  @each $a, $b in $-pairs {
+    $one: map.get($m, motion, $a);
+    $other: map.get($m, motion, $b);
+    @if contract.is-choice($one) and contract.is-choice($other) and list.nth($one, 2) != list.nth($other, 2) {
+      @include widths.under(list.nth($one, 2)) { @include widths.under(list.nth($other, 2)) {
+        @include -one-state((motion: ($a: list.nth($one, 3), $b: list.nth($other, 3))));
+      } }
+    }
+  }
 }
 
 // Opacity may carry a state, so it stays when motion is reduced. Travel does not.
 @mixin -state($m) {
   @include -one-state(-given(-under($m, null)));
   @each $condition in -conditions($m) { @include widths.under($condition) { @include -one-state(-only($m, $condition)); } }
+  @include -both($m);
 }
 @mixin -one-state($m) {
   @include -looks($m);
@@ -195,11 +214,11 @@ $-more: (
 
 @mixin apply($parts...) {
   $m: -given(style($parts...));
-  @if map.get($m, coloring, fill) != null and map.get($m, coloring, text) == null {
+  $always: -given(-under($m, null));
+  @if (map.get($m, coloring, fill) != null and map.get($m, coloring, text) == null) or (map.get($always, coloring, fill) != null and map.get($always, coloring, text) == null) {
     @warn 'CSS Core: a fill without a text color. Say which text is read on it.';
   }
   @if map.has-key($m, enter) and not map.get($m, time) { @warn 'CSS Core: "enter" without "time". The element will be there at once.'; }
-  $always: -given(-under($m, null));
   @include -looks($always);
   @if -has-time($m) {
     transition-property: -timed($m);

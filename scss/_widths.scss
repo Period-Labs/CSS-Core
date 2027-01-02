@@ -10,8 +10,13 @@
   $say: 'Write a length such as 640px, or chars(40) for 40 full-width characters of the text of the site.';
   @if string.slice($tool, 1, 4) == 'room' { $say: 'Write 20em for 20 full-width characters of the text there, or a length such as 320px.'; }
   @if string.index($text, 'var(') { @error 'CSS Core: #{$tool}() cannot follow #{$text}. CSS does not read var() in a condition. #{$say}'; }
-  @if contract.reference($w) or (contract.is-length($w) and not math.is-unitless($w) and $w > 0 * $w) { @return $w; }
+  @if contract.reference($w) or (contract.is-length($w) and ($w == 0 or not math.is-unitless($w))) { @return $w; }
   @error 'CSS Core: #{$tool}() takes a width with its unit, not #{$text}. #{$say}';
+}
+
+@function -order($from, $to, $tool) {
+  @if meta.type-of($from) == number and meta.type-of($to) == number and math.compatible($from, $to) and $from >= $to { @error 'CSS Core: #{$tool}(#{$from}, #{$to}) never holds. Write the smaller width first.'; }
+  @return null;
 }
 
 // Conditions. Each is also a mixin of the same name, for rules of any kind.
@@ -19,11 +24,11 @@
 // em is the size of text there, so the limit follows it, also when it changes in the browser.
 @function room-below($w) { @return contract.condition(container, 'width < #{-width($w, room-below)}'); }
 @function room-above($w) { @return contract.condition(container, 'width >= #{-width($w, room-above)}'); }
-@function room-between($from, $to) { @return contract.condition(container, '#{-width($from, room-between)} <= width < #{-width($to, room-between)}'); }
+@function room-between($from, $to) { $_: -order($from, $to, room-between); @return contract.condition(container, '#{-width($from, room-between)} <= width < #{-width($to, room-between)}'); }
 // By the width of the whole page. em here is what the reader has set in the browser, whatever size the site gives its text.
 @function below($w) { @return contract.condition(media, 'width < #{-width($w, below)}'); }
 @function above($w) { @return contract.condition(media, 'width >= #{-width($w, above)}'); }
-@function between($from, $to) { @return contract.condition(media, '#{-width($from, between)} <= width < #{-width($to, between)}'); }
+@function between($from, $to) { $_: -order($from, $to, between); @return contract.condition(media, '#{-width($from, between)} <= width < #{-width($to, between)}'); }
 
 // One value where the condition holds, and another where it does not. For a value of the contract, within apply().
 @function when($condition, $then, $else: null) {

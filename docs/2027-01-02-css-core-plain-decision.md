@@ -44,5 +44,5 @@ Values that are definitions, such as 1920, are not relative. They are used by na
 
 ## Consequences
 
-- What was written for `css-core/0.3` builds as before, except the names of screens, such as `$screen-full-hd`, which are now `$fhd-ls` and its like.
-- Plain needs `pow()` and `color-mix()`. CSS Core itself does not.
+- What was written for `css-core/0.3` builds as before, with these exceptions. The names of screens, such as `$screen-full-hd`, are now `$fhd-ls` and its like. Where a site forwards CSS Core together with a file of its own, or loads both without a namespace, new names such as `$radius`, `$line`, `$time`, `room` and `when` may meet names of the site, and the build stops. Lists with a slash or in brackets, which the contract never gave, stop as well.
+- Plain needs `pow()` and `color-mix()`. CSS Core itself needs `pow()` only where a site gives `$ratio` as `var()`.

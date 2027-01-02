@@ -2,6 +2,7 @@
 // 起点は9つ。ほかの数は、すべて起点の何倍かで書く。値の根拠は README.md。
 @use 'sass:map';
 @use 'sass:math';
+@use 'sass:meta';
 @forward '../../scss' hide $unit, $text-size, $ratio, $radius, $line, $time with (
   $text-size: var(--plain-text),
   $ratio: var(--plain-step),
@@ -11,6 +12,7 @@
   $time: var(--plain-time)
 );
 @use '../../scss' as core;
+@use '../../scss/contract';
 
 // サイトが書くのは、無難からの差だけ。数は「無難の何倍か」で、色は色そのもの。
 $text: 1 !default;     // 文字の大きさ
@@ -22,6 +24,17 @@ $time: 1 !default;     // 動きの時間
 $ink: #1a1a1a !default;     // 文字
 $ground: white !default;    // 地
 $key: #165e83 !default;     // キーカラー（藍色、Web流通値）
+
+@function -checked() {
+  @each $name, $v in (text: $text, step: $step, lead: $lead, space: $space, round: $round, time: $time) {
+    @if meta.type-of($v) != number or not math.is-unitless($v) or $v < 0 { @error 'CSS Core: plain の $#{$name} は「無難の何倍か」を表す0以上の数です。#{meta.inspect($v)} は使えません。'; }
+  }
+  @each $name, $v in (ink: $ink, ground: $ground, key: $key) {
+    @if meta.type-of($v) != color and not contract.reference($v) { @error 'CSS Core: plain の $#{$name} は色です。#{meta.inspect($v)} は使えません。'; }
+  }
+  @return true;
+}
+$-ok: -checked();
 
 // 起点。ブラウザの中で変えても、全体がついてくる。
 @mixin origins {
@@ -60,4 +73,5 @@ $card: core.style((
 $field: core.style((
   coloring: core.coloring($fill: var(--plain-ground), $text: var(--plain-ink), $line: ink(.6)),
   shape: (radius: 1, line: 1), space: (inside: .55em .75em),
+  disabled: (coloring: (fill: ink(.05), text: ink(.72), line: ink(.2))),
 ));

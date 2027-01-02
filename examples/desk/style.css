@@ -126,7 +126,7 @@
     line-height: calc(var(--plain-lead) * 0.85);
   }
   h5, h6 {
-    opacity: 0.8;
+    color: color-mix(in oklab, var(--plain-title) 80%, var(--plain-ground));
   }
   p, li, dd, blockquote, figcaption {
     max-width: calc(var(--plain-text) * 40);
@@ -343,7 +343,7 @@ body > main {
   gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
 :where(body > main) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(body > main):where(ul, ol) {
@@ -362,7 +362,7 @@ body > main {
   gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5) calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
 :where(.top) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.top):where(ul, ol) {
@@ -370,8 +370,31 @@ body > main {
   padding: 0;
 }
 
+:where(.top) > * {
+  min-width: 0;
+}
+
 .top {
   justify-content: space-between;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5);
+}
+:where(.tools) > * {
+  margin: 0;
+}
+
+:where(.tools):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+:where(.tools) > * {
+  min-width: 0;
 }
 
 .quiet {
@@ -416,7 +439,7 @@ body > main {
   gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5);
 }
 :where(.sum) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.sum):where(ul, ol) {
@@ -425,7 +448,7 @@ body > main {
 }
 
 :where(.sum) > * {
-  max-width: none;
+  max-width: 100%;
 }
 
 .sum > div {
@@ -460,7 +483,7 @@ body > main {
   gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
 :where(.work) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.work):where(ul, ol) {
@@ -469,11 +492,14 @@ body > main {
 }
 
 :where(.work) > * {
-  flex: 1 1 calc(var(--plain-text) * 26.4);
   min-width: 0;
 }
 
-:where(.work) > :first-child {
+:where(.work) > * {
+  flex: 1 1 calc(var(--plain-text) * 26.4);
+}
+
+:where(.work) > :where(:first-child) {
   flex: 999 1 min(100%, calc(var(--plain-text) * 44));
 }
 
@@ -501,7 +527,7 @@ body > main {
   gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.8);
 }
 :where(.ledger) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.ledger):where(ul, ol) {
@@ -524,12 +550,16 @@ body > main {
   gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5) calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
 :where(.ledger .filter) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.ledger .filter):where(ul, ol) {
   list-style: none;
   padding: 0;
+}
+
+:where(.ledger .filter) > * {
+  min-width: 0;
 }
 
 .ledger .filter label {
@@ -539,12 +569,16 @@ body > main {
   gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3);
 }
 :where(.ledger .filter label) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.ledger .filter label):where(ul, ol) {
   list-style: none;
   padding: 0;
+}
+
+:where(.ledger .filter label) > * {
+  min-width: 0;
 }
 
 .ledger .filter :is(input, select) {
@@ -625,7 +659,7 @@ aside {
   gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.8);
 }
 :where(aside) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(aside):where(ul, ol) {
@@ -638,7 +672,7 @@ aside dl {
   grid-template-columns: auto 1fr;
   gap: 0 1em;
 }
-aside dl dd {
+aside dl dt, aside dl dd {
   margin: 0;
 }
 aside form {
@@ -648,7 +682,7 @@ aside form {
   gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.6);
 }
 :where(aside form) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(aside form):where(ul, ol) {

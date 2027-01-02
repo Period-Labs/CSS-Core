@@ -177,6 +177,7 @@ button { @include base.apply(base.$button); }
 
 ## Limits（限界）
 
+- `space.between`は、要素が中のものをgrid、flex、段組みで並べていなければ効かない。契約は`display`を持たず、CSS Coreはこれを調べない。
 - 1つの要素が持つ時間は1つ。
 - `text-align`や画像のように、CSSが途中の値を作れないプロパティは、すぐに変わる。
 - `disabled`と`enter`の両方に書いたものは、無効な要素が現れる動きには加わらない。

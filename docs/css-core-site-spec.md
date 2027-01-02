@@ -189,6 +189,7 @@ Nothing here is implemented. A site would give a color in two forms, for screen 
 
 ## Limits
 
+- `space.between` does nothing unless the element lays out what is inside with grid, flex or columns. The contract does not hold `display`, and CSS Core does not check this.
 - One element has one time.
 - A property CSS cannot blend, such as `text-align` or an image, changes at once.
 - What `disabled` and `enter` both write is not part of a disabled element's entrance.

@@ -29,7 +29,7 @@ $line: $thin solid;
   h2 { @include plain.apply(plain.heading(2)); }
   h3 { @include plain.apply(plain.heading(1)); }
   h4, h5, h6 { @include plain.apply(plain.heading(0)); }
-  h5, h6 { opacity: .8; }
+  h5, h6 { color: color-mix(in oklab, var(--plain-title) 80%, var(--plain-ground)); }
   p, li, dd, blockquote, figcaption { max-width: plain.chars(40); }
   a { color: var(--plain-key); }
   strong, b, dt, th, label, legend, summary { font-weight: var(--plain-bold); }
@@ -70,19 +70,19 @@ $line: $thin solid;
 }
 
 // 並べ方。間は space.between で決まり、中のものが持つ余白は消す。サイトの規則のほうが強い
-@mixin -children { @at-root :where(#{&}) > * { margin-block: 0; } @at-root :where(#{&}):where(ul, ol) { list-style: none; padding: 0; } }
+@mixin -children { @at-root :where(#{&}) > * { margin: 0; } @at-root :where(#{&}):where(ul, ol) { list-style: none; padding: 0; } }
 @mixin stack($between: .5) { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); @include plain.apply((space: (between: $between))); @include -children; }  // 縦に積む
-@mixin row($between: .5) { display: flex; flex-wrap: wrap; align-items: center; @include plain.apply((space: (between: $between))); @include -children; }  // 横に並べ、入らなければ折り返す
+@mixin row($between: .5) { display: flex; flex-wrap: wrap; align-items: center; @include plain.apply((space: (between: $between))); @include -children; @at-root :where(#{&}) > * { min-width: 0; } }  // 横に並べ、入らなければ折り返す
 @mixin cards($min: 15, $between: 1) {  // 入るだけ横に並べ、狭ければ縦になる。$min は1つの最小の幅（字）
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{plain.chars($min)}), 1fr));
-  @include plain.apply((space: (between: $between))); @include -children; @at-root :where(#{&}) > * { max-width: none; }
+  @include plain.apply((space: (between: $between))); @include -children; @at-root :where(#{&}) > * { max-width: 100%; }
 }
 @mixin beside($main: 30, $between: 1.5) {  // 主と副を横に並べる。主が $main 字より狭くなるなら、縦に積む
-  @include row($between); @at-root :where(#{&}) > * { flex: 1 1 #{plain.chars($main * .6)}; min-width: 0; } @at-root :where(#{&}) > :first-child { flex: 999 1 min(100%, #{plain.chars($main)}); }
+  @include row($between); @at-root :where(#{&}) > * { flex: 1 1 #{plain.chars($main * .6)}; } @at-root :where(#{&}) > :where(:first-child) { flex: 999 1 min(100%, #{plain.chars($main)}); }
 }
 // 文章の流れ。クラスのあるdivに文章を入れるときに使う
 @mixin flow { @at-root :where(#{&}) > * + * { margin-block-start: $one; } @at-root :where(#{&}) > :where(h1, h2, h3, h4, h5, h6) + * { margin-block-start: calc(#{$one} / 2); } @at-root :where(#{&}) > * + :where(h2) { margin-block-start: calc(#{$one} * 2); } }
 
-// 帯：画面の端まで届く区切り。中身は $width 字の幅に収める。帯を並べる側（main）には bands を付ける
+// 帯：画面の端まで届く区切り。中身は $width 字のページの幅に収め、左右の端を、上の案内や下の補足とそろえる。帯を並べる側（main）には bands を付ける
 @mixin bands { @include plain.room; max-width: none; padding: 0; @include -children; }
-@mixin band($width: 60, $inside: 3) { @include plain.room; @include plain.apply((space: (inside: $inside))); padding-inline: max(#{$one}, (100% - #{plain.chars($width)}) / 2); }
+@mixin band($width: 60, $inside: 3) { @include plain.room; @include plain.apply((space: (inside: $inside))); padding-inline: max(#{$one}, (100% - #{plain.chars($width)}) / 2 + #{$one}); }

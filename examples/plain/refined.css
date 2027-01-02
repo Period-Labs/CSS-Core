@@ -126,7 +126,7 @@
     line-height: calc(var(--plain-lead) * 0.85);
   }
   h5, h6 {
-    opacity: 0.8;
+    color: color-mix(in oklab, var(--plain-title) 80%, var(--plain-ground));
   }
   p, li, dd, blockquote, figcaption {
     max-width: calc(var(--plain-text) * 40);
@@ -314,7 +314,7 @@
   gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
 :where(.cards) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.cards):where(ul, ol) {
@@ -323,7 +323,7 @@
 }
 
 :where(.cards) > * {
-  max-width: none;
+  max-width: 100%;
 }
 
 .cards > * {

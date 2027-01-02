@@ -126,7 +126,7 @@
     line-height: calc(var(--plain-lead) * 0.85);
   }
   h5, h6 {
-    opacity: 0.8;
+    color: color-mix(in oklab, var(--plain-title) 80%, var(--plain-ground));
   }
   p, li, dd, blockquote, figcaption {
     max-width: calc(var(--plain-text) * 40);
@@ -314,7 +314,7 @@ main {
   padding: 0;
 }
 :where(main) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(main):where(ul, ol) {
@@ -332,7 +332,7 @@ section {
   }
 }
 section {
-  padding-inline: max(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)), (100% - calc(var(--plain-text) * 52)) / 2);
+  padding-inline: max(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)), (100% - calc(var(--plain-text) * 60)) / 2 + calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)));
 }
 
 .hero {
@@ -433,7 +433,7 @@ section {
   }
 }
 :where(.about, .day) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.about, .day):where(ul, ol) {
@@ -442,11 +442,14 @@ section {
 }
 
 :where(.about, .day) > * {
-  flex: 1 1 calc(var(--plain-text) * 14.4);
   min-width: 0;
 }
 
-:where(.about, .day) > :first-child {
+:where(.about, .day) > * {
+  flex: 1 1 calc(var(--plain-text) * 14.4);
+}
+
+:where(.about, .day) > :where(:first-child) {
   flex: 999 1 min(100%, calc(var(--plain-text) * 24));
 }
 
@@ -486,7 +489,7 @@ section {
   gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
 :where(.list) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.list):where(ul, ol) {
@@ -495,7 +498,7 @@ section {
 }
 
 :where(.list) > * {
-  max-width: none;
+  max-width: 100%;
 }
 
 .list li {
@@ -505,7 +508,7 @@ section {
   gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.25);
 }
 :where(.list li) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.list li):where(ul, ol) {
@@ -524,12 +527,16 @@ section {
   gap: 0 calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
 :where(.day div) > * {
-  margin-block: 0;
+  margin: 0;
 }
 
 :where(.day div):where(ul, ol) {
   list-style: none;
   padding: 0;
+}
+
+:where(.day div) > * {
+  min-width: 0;
 }
 
 .day div {

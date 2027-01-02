@@ -64,11 +64,15 @@
   @return -steps($n, text-size);
 }
 
-@function -maybe-step($n) { @if $n == null { @return null; } @return step($n); }
+@function -maybe-step($n) {
+  @if contract.is-choice($n) { @error 'CSS Core: when() does not stand inside another when().'; }
+  @if $n == null { @return null; }
+  @return step($n);
+}
 // $step may be given by when().
 @function text($family: null, $step: null, $weight: null, $leading: null, $tracking: null) {
   $size: null;
-  @if contract.is-choice($step) { $size: widths.when(list.nth($step, 2), step(list.nth($step, 3)), -maybe-step(list.nth($step, 4))); }
+  @if contract.is-choice($step) { $size: widths.when(list.nth($step, 2), -maybe-step(list.nth($step, 3)), -maybe-step(list.nth($step, 4))); }
   @else if $step != null { $size: step($step); }
   @return -given((family: $family, size: $size, weight: $weight, leading: $leading, tracking: $tracking));
 }

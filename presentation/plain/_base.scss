@@ -34,6 +34,9 @@ $bold: 700 !default;        // 見出し、ボタン、強調の太さ
   @each $name, $v in (text: $text, step: $step, lead: $lead, space: $space, round: $round, time: $time) {
     @if meta.type-of($v) != number or not math.is-unitless($v) or $v < 0 { @error 'CSS Core: plain の $#{$name} は「無難の何倍か」を表す0以上の数です。#{meta.inspect($v)} は使えません。'; }
   }
+  @each $name, $v in (family: $family, title-family: $title-family) {
+    @each $one in $v { @if $one != null and meta.type-of($one) != string and not contract.reference($one) { @error 'CSS Core: plain の $#{$name} は書体の名前です。#{meta.inspect($v)} は使えません。'; } }
+  }
   @each $name, $v in (weight: $weight, bold: $bold) { $_: core.style((text: (weight: $v))); }
   @return -colors((ink: $ink, ground: $ground, key: $key, title: $title));
 }

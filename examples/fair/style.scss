@@ -11,7 +11,7 @@ $gold: #f8b500;
 $colors: ($gold, $pink, #8fd3c8, #ffffff);
 
 main { @include plain.bands; }
-section { @include plain.band(56, plain.when(plain.room-below(40em), 1.8, 3)); }
+section { @include plain.band($inside: plain.when(plain.room-below(40em), 1.8, 3)); }
 :is(h1, h2, h3) { font-weight: 400; }
 section > h2 { margin-block-end: plain.chars(1.5); }
 

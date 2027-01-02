@@ -8,7 +8,7 @@ $moon: #f3ecd2;
 @mixin appear($order) { @include plain.apply((time: (duration: 10, curve: ease-out, delay: $order * 5), enter: (motion: (opacity: 0, y: .3)))); }  // もてなしの2秒。1秒ずつ遅れて続く
 
 main { @include plain.bands; }
-section { @include plain.band(52, plain.when(plain.room-below(40em), 2, 4)); }
+section { @include plain.band($inside: plain.when(plain.room-below(40em), 2, 4)); }
 
 .hero {
   @include plain.field($night, $moon); position: relative; min-height: 92svh; padding-block: plain.chars(5);

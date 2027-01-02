@@ -67,7 +67,7 @@ $line: $thin solid;
 }
 
 // 並べるもの。入るだけ横に並び、狭ければ縦になる
-@mixin cards($min: 15) { display: grid; gap: $one; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{plain.chars($min)}), 1fr)); > * { max-width: none; min-width: 0; margin: 0; } }
+@mixin cards($min: 15) { display: grid; gap: $one; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{plain.chars($min)}), 1fr)); > * { max-width: none; margin: 0; } }
 
 // 文章の流れ。クラスのあるdivに文章を入れるときに使う
 @mixin flow { > * + * { margin-block-start: $one; } > :is(h1, h2, h3, h4, h5, h6) + * { margin-block-start: calc(#{$one} / 2); } }

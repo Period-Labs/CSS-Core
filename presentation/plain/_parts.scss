@@ -9,14 +9,15 @@ $line: $thin solid;
 :root { @include plain.origins; }
 
 @layer base {
-  body { @include plain.apply(plain.$page); overflow-wrap: anywhere; }  // 長いURLや語で横にはみ出さない
-  img, video { height: auto; }
+  body { @include plain.apply(plain.$page); overflow-wrap: break-word; }  // 1行に入らない語だけを、途中で折る
+  :is(img, video)[width] { height: auto; }  // 幅と高さの両方が書いてあっても、形を保って縮む
+  :is(img, video)[height]:not([width]) { object-fit: contain; }
   iframe, embed, object, input { max-width: 100%; }
   fieldset { min-inline-size: 0; }
 
   // 流れ。続くものの間は1行、見出しの後は半分、章の前は2行
-  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, td) > * + * { margin-block-start: $one; }
-  :where(p, ul, ol, dl, pre, blockquote, figure, table) + :where(p, ul, ol, dl, pre, blockquote, figure, table) { margin-block-start: $one; }
+  // クラスのあるdivには当てない。サイトが横に並べているかもしれないため。文章を入れるなら flow を使う
+  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, dd, td) > * + *, :where(div:not([class])) > * + :where(p, ul, ol, dl, pre, blockquote, figure, table) { margin-block-start: $one; }
   :where(dd) + :where(dt) { margin-block-start: calc(#{$one} / 2); }
   :where(h1, h2, h3, h4, h5, h6) + * { margin-block-start: calc(#{$one} / 2); }
   :where(main, section, article) > * + h2 { margin-block-start: calc(#{$one} * 2); }
@@ -39,7 +40,7 @@ $line: $thin solid;
   :where(li) + li { margin-block-start: calc(#{$one} / 4); }
 
   table { border-collapse: collapse; display: block; width: fit-content; max-width: 100%; overflow-x: auto; }  // 入り切らない表は、表の中だけ横に動く
-  th, td { overflow-wrap: break-word; text-align: start; vertical-align: top; border-block-end: $line plain.ink(.2); @include plain.apply((space: (inside: .3 .5 .3 0))); }
+  th, td { text-align: start; vertical-align: top; border-block-end: $line plain.ink(.2); @include plain.apply((space: (inside: .3 .5 .3 0))); }
   hr { color: inherit; border-block-start: $line plain.ink(.2); }
   code, kbd, samp, pre { font-family: ui-monospace, monospace; }
   pre { overflow-x: auto; @include plain.apply((coloring: (fill: plain.ink(.05), text: var(--plain-ink)), shape: (radius: 1), space: (inside: .5))); }
@@ -49,7 +50,7 @@ $line: $thin solid;
     @include plain.apply(plain.$field); display: block; width: 100%; max-width: plain.chars(25);
   }
   select:not([multiple], [size]) { block-size: calc(1em * var(--plain-lead) + 1.1em + #{$thin} * 2); }  // ほかの欄と同じ高さ
-  :is(p, div):has(> button):not(:has(> :not(button, a))) { display: flex; flex-wrap: wrap; gap: calc(#{$one} / 2); max-width: none; }
+  :where(p, div):not([class]) > button { margin-block: .25em; &:has(+ button) { margin-inline-end: .5em; } }  // 折り返しても、ボタンどうしが触れない
   [type="checkbox"], [type="radio"], [type="range"], progress { accent-color: var(--plain-key); }
   [type="range"] { min-block-size: plain.chars(1.5); }
   [type="checkbox"], [type="radio"] { inline-size: 1.25em; block-size: 1.25em; vertical-align: -.25em; }
@@ -57,7 +58,7 @@ $line: $thin solid;
 
   // ページの骨組み。上に名前と案内、中央に本文、下に補足
   body > main { max-width: plain.chars(60); margin-inline: auto; @include plain.apply((space: (inside: 2 1))); }
-  body > :is(header, footer) { display: flex; flex-wrap: wrap; gap: 0 $one; align-items: center; justify-content: space-between; padding: calc(#{$one} / 2) max(#{$one}, (100% - #{plain.chars(60)}) / 2 + #{$one}); }  // 左右の端を本文とそろえる
+  body > :is(header, footer) { display: flex; flex-wrap: wrap; gap: 0 $one; align-items: center; justify-content: space-between; padding: calc(#{$one} / 2) max(#{$one}, (100% - #{plain.chars(60)}) / 2 + #{$one}); > * { min-width: 0; } }  // 左右の端を本文とそろえる
   body > header { border-block-end: $line plain.ink(.2); }
   body > footer { border-block-start: $line plain.ink(.2); color: plain.ink(.72); }
   nav ul { display: flex; flex-wrap: wrap; gap: 0 $one; }
@@ -66,4 +67,7 @@ $line: $thin solid;
 }
 
 // 並べるもの。入るだけ横に並び、狭ければ縦になる
-@mixin cards($min: 15) { display: grid; gap: $one; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{plain.chars($min)}), 1fr)); > * { max-width: none; min-width: 0; margin: 0; } }
+@mixin cards($min: 15) { display: grid; gap: $one; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{plain.chars($min)}), 1fr)); > * { max-width: none; margin: 0; } }
+
+// 文章の流れ。クラスのあるdivに文章を入れるときに使う
+@mixin flow { > * + * { margin-block-start: $one; } > :is(h1, h2, h3, h4, h5, h6) + * { margin-block-start: calc(#{$one} / 2); } }

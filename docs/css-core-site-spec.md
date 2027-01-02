@@ -71,7 +71,7 @@ A style is a set of names and values. These are all the names. Each stands for t
 | `time.delay` | time, or steps | `transition-delay` |
 | `motion.x`, `motion.y` | length, % or steps. May be negative | `translate`. The two are one movement: where a state gives one, the other is 0 |
 | `motion.z` | length or steps. May be negative | `transform: perspective() translateZ()` |
-| `motion.perspective` | thickness, or steps | The distance `z` is seen from. `z` without it stops the build |
+| `motion.perspective` | thickness, or steps | The distance `z` is seen from. `z` without it stops the build. So does a `z` under one condition with a `perspective` under another and no second value, even where one condition lies within the other |
 | `motion.rotate` | angle | `rotate` |
 | `motion.opacity` | 0 to 1 | `opacity` |
 
@@ -127,7 +127,7 @@ A condition is a width of the room an element has, or of the page:
 
 Each condition is also a mixin of the same name, for rules of any kind: `@include room-below(20em) { … }`.
 
-A width is given with its unit, and a number without one stops the build, except 0. So does a range whose first width is not the smaller. The lower end is included, the upper is not.
+A width is given with its unit, and a number without one stops the build, except 0. So does a range whose first width is not the smaller, where the two can be compared: `20em` and `300px` cannot. The lower end is included, the upper is not.
 
 | Written | In `room-below` and its like | In `below` and its like |
 |---|---|---|

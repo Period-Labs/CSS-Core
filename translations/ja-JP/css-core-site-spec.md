@@ -61,7 +61,7 @@ button { @include base.apply(base.$button); }
 | `time.delay` | 時間か段 | `transition-delay` |
 | `motion.x`、`motion.y` | 長さ、%、段。負も可 | `translate`。2つで1つの移動とし、状態が片方だけを書けば、もう片方は0 |
 | `motion.z` | 長さか段。負も可 | `transform: perspective() translateZ()` |
-| `motion.perspective` | 太さか段 | `z`を見る距離。これのない`z`はビルドを止める |
+| `motion.perspective` | 太さか段 | `z`を見る距離。これのない`z`はビルドを止める。`z`と`perspective`に別の条件を付け、`perspective`の2つ目の値を省いたときも、片方の条件がもう片方に含まれていても止める |
 | `motion.rotate` | 角度 | `rotate` |
 | `motion.opacity` | 0〜1 | `opacity` |
 
@@ -117,7 +117,7 @@ button { @include base.apply(base.$button); }
 
 どの条件も、同じ名前のミックスインとして、あらゆる規則に使えます：`@include room-below(20em) { … }`
 
-幅は単位を付けて書きます。0のほかの単位のない数と、1つ目の幅が2つ目より小さくない範囲は、ビルドを止めます。下限は含み、上限は含みません。
+幅は単位を付けて書きます。0のほかの単位のない数と、1つ目の幅が2つ目より小さくない範囲は、ビルドを止めます。範囲を調べるのは、`20em`と`300px`のように比べられない組でないときだけです。下限は含み、上限は含みません。
 
 | 書き方 | `room-below`などでの意味 | `below`などでの意味 |
 |---|---|---|

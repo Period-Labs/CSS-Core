@@ -6,7 +6,7 @@ slug: css-core-spec
 type: specification.core
 status: draft
 created_at: 2026-12-24
-updated_at: 2027-01-01
+updated_at: 2027-01-02
 owners:
   - period-labs
 relations:
@@ -14,6 +14,8 @@ relations:
     target: css-core-roles-decision
   - type: related_to
     target: css-core-reasons-decision
+  - type: related_to
+    target: css-core-site-spec
 ---
 
 # CSS Core Specification
@@ -25,6 +27,8 @@ Contract version: `css-core/0.2` (draft)
 CSS decides which declaration wins. It does not know what position an element holds in a design. CSS Core gives that position a name, and guarantees that it behaves the same way everywhere.
 
 It also connects a reason to the physical values that answer it: why this shape, this space, this movement. A look or a movement is the result of reasons, and CSS Core makes the reasons, not the values, what an element declares.
+
+Since `css-core/0.3`, declaring roles and reasons in HTML is optional. The [site system](css-core-site-spec.md) does not need it.
 
 The designer decides which position an element holds. The brand decides how it looks. CSS Core decides neither.
 

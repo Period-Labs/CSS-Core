@@ -1,0 +1,104 @@
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:meta';
+@use 'sass:math';
+@use 'config';
+@use 'contract';
+
+@function -given($m) {
+  @each $k, $v in $m { @if $v == null { $m: map.remove($m, $k); } }
+  @return $m;
+}
+
+// Which colors go together. Name it once, and use the name.
+@function coloring($fill: null, $text: null, $line: null) { @return -given((fill: $fill, text: $text, line: $line)); }
+
+// The size of text, in steps of $ratio.
+@function step($n) { @return config.$text-size * math.pow(config.$ratio, $n); }
+
+@function text($family: null, $step: null, $weight: null, $leading: null, $tracking: null) {
+  $size: null;
+  @if $step != null { $size: step($step); }
+  @return -given((family: $family, size: $size, weight: $weight, leading: $leading, tracking: $tracking));
+}
+
+// One style from one or more parts. A later part wins, value by value.
+@function style($parts...) {
+  $style: ();
+  @each $part in $parts { $style: map.deep-merge($style, contract.check($part)); }
+  @if map.get($style, coloring, fill) != null and map.get($style, coloring, text) == null {
+    @warn 'CSS Core: a fill without a text color. Say which text is read on it.';
+  }
+  @return $style;
+}
+
+@function -space($v) {
+  $out: ();
+  @each $x in $v {
+    @if meta.type-of($x) == number and math.is-unitless($x) and $x != 0 { $x: $x * config.$unit; }
+    $out: list.append($out, $x, space);
+  }
+  @return $out;
+}
+
+@mixin -looks($m) {
+  background-color: map.get($m, coloring, fill);
+  color: map.get($m, coloring, text);
+  border-color: map.get($m, coloring, line);
+  @if map.get($m, shape, line) != null { border-style: solid; border-width: map.get($m, shape, line); }
+  border-radius: map.get($m, shape, radius);
+  aspect-ratio: map.get($m, shape, ratio);
+  text-align: map.get($m, align);
+  @if map.get($m, space, outside) != null { margin: -space(map.get($m, space, outside)); }
+  @if map.get($m, space, inside) != null { padding: -space(map.get($m, space, inside)); }
+  font-family: map.get($m, text, family);
+  font-size: map.get($m, text, size);
+  font-weight: map.get($m, text, weight);
+  line-height: map.get($m, text, leading);
+  @if map.get($m, text, tracking) != null { letter-spacing: math.div(map.get($m, text, tracking), 1000) * 1em; }
+  box-shadow: map.get($m, effect, shadow);
+  background-image: map.get($m, effect, surface);
+}
+
+@mixin -time($m) {
+  transition-duration: map.get($m, duration);
+  transition-timing-function: map.get($m, curve);
+  transition-delay: map.get($m, delay);
+}
+
+@mixin -travel($m) {
+  @if map.get($m, x) != null or map.get($m, y) != null { translate: (map.get($m, x) or 0) (map.get($m, y) or 0); }
+  rotate: map.get($m, rotate);
+  @if map.get($m, z) != null {
+    @if map.get($m, perspective) == null { @error 'CSS Core: "motion.z" needs "motion.perspective", the distance it is seen from.'; }
+    transform: perspective(map.get($m, perspective)) translateZ(map.get($m, z));
+  }
+}
+
+// Opacity may carry a state, so it stays when motion is reduced. Travel and time do not.
+@mixin -state($m) {
+  @include -looks($m);
+  $motion: map.get($m, motion) or ();
+  opacity: map.get($motion, opacity);
+  @media (prefers-reduced-motion: no-preference) {
+    @include -travel($motion);
+    @include -time(map.get($m, time) or ());
+  }
+}
+
+@mixin apply($parts...) {
+  $m: style($parts...);
+  @include -looks($m);
+  @if map.has-key($m, time) {
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+      @include -time(map.get($m, time));
+    }
+  }
+  @if map.has-key($m, enter) { @starting-style { @include -state(map.get($m, enter)); } }
+  $enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
+  // A finger does not hover: without this, the look would stay after a tap.
+  @if map.has-key($m, hover) { @media (hover: hover) { &#{$enabled}:hover { @include -state(map.get($m, hover)); } } }
+  @if map.has-key($m, press) { &#{$enabled}:active { @include -state(map.get($m, press)); } }
+  @if map.has-key($m, disabled) { &:is(:disabled, [aria-disabled="true"]) { @include -state(map.get($m, disabled)); } }
+}

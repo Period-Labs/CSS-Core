@@ -1,0 +1,7 @@
+// 見本のトーン「上質」。CSS Coreの一部ではない。baseが選んで使う。
+// 何のためか：手をかけた所だと感じてほしい。だから広く取り、角を立てず、急がせない。
+$ratio: 1.333;
+$text: (leading: 2, tracking: 40);
+$shape: (radius: 2px);
+$room: 1 2.5;
+$welcome: (duration: 2s, curve: cubic-bezier(.4, 0, .25, 1));

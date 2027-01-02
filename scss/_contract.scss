@@ -1,0 +1,74 @@
+// The contract: the names a site may write, and the type of each value.
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:meta';
+@use 'sass:math';
+@use 'sass:string';
+
+$looks: (
+  coloring: (fill: color, text: color, line: color),
+  text: (family: any, size: length, weight: weight, leading: number, tracking: number),
+  shape: (radius: length, ratio: number, line: length),
+  align: align,
+  space: (outside: space, inside: space),
+  effect: (shadow: any, surface: any),
+);
+$motion: (x: length, y: length, z: length, perspective: length, rotate: angle, opacity: opacity);
+$time: (duration: time, curve: curve, delay: time);
+$state: map.merge($looks, (motion: $motion));
+$contract: map.merge($looks, (
+  time: $time,
+  hover: map.merge($state, (time: $time)),
+  press: map.merge($state, (time: $time)),
+  disabled: map.merge($state, (time: $time)),
+  enter: $state,
+));
+
+$times: ('s', 'ms');
+$angles: ('deg', 'grad', 'rad', 'turn');
+
+@function -reference($v) { // var(), calc() and other functions are left to CSS
+  @return meta.type-of($v) == calculation or (meta.type-of($v) == string and string.index($v, '(') != null);
+}
+@function -is-length($v) {
+  @return meta.type-of($v) == number and ($v == 0 or (not math.is-unitless($v) and not list.index($times, math.unit($v)) and not list.index($angles, math.unit($v))));
+}
+@function -fits($type, $v) {
+  @if $type == any or -reference($v) { @return true; }
+  $number: meta.type-of($v) == number;
+  @if $type == color { @return meta.type-of($v) == color or ($v and string.to-lower-case('#{$v}') == 'currentcolor'); }
+  @if $type == length { @return -is-length($v); }
+  @if $type == number { @return $number and math.is-unitless($v); }
+  @if $type == opacity { @return $number and math.is-unitless($v) and $v >= 0 and $v <= 1; }
+  @if $type == weight { @return ($number and math.is-unitless($v) and $v >= 1 and $v <= 1000) or list.index((normal, bold), $v) != null; }
+  @if $type == time { @return $number and list.index($times, math.unit($v)) != null; }
+  @if $type == angle { @return $number and list.index($angles, math.unit($v)) != null; }
+  @if $type == curve { @return list.index((linear, ease, ease-in, ease-out, ease-in-out), $v) != null; }
+  @if $type == align { @return list.index((start, center, end), $v) != null; }
+  @if $type == space {
+    @if list.length($v) < 1 or list.length($v) > 4 or meta.type-of($v) == map { @return false; }
+    @each $x in $v { @if not (-reference($x) or $x == auto or -is-length($x) or (meta.type-of($x) == number and math.is-unitless($x))) { @return false; } }
+    @return true;
+  }
+  @return false;
+}
+
+@function check($value, $contract: $contract, $path: '') {
+  @if meta.type-of($value) != map and $value != () {
+    @error 'CSS Core: #{$path} takes names and values, in parentheses. Use: #{map.keys($contract)}.';
+  }
+  @each $name, $v in $value {
+    $at: $name;
+    @if $path != '' { $at: '#{$path}.#{$name}'; }
+    @if not map.has-key($contract, $name) {
+      @error 'CSS Core: "#{$at}" is not in the contract. Use: #{map.keys($contract)}.';
+    }
+    $type: map.get($contract, $name);
+    @if $v != null {
+      @if meta.type-of($type) == map { $_: check($v, $type, $at); }
+      @else if not -fits($type, $v) { @error 'CSS Core: "#{$at}" takes a value of type #{$type}, not #{meta.inspect($v)}.'; }
+      @if $at == 'space.inside' and list.index($v, auto) { @error 'CSS Core: "space.inside" cannot be auto.'; }
+    }
+  }
+  @return $value;
+}

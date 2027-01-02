@@ -1,0 +1,17 @@
+// parts：baseの名前を呼ぶだけ。
+@use '../../scss/reset';
+@use 'base';
+
+body { @include base.apply(base.$page); }
+main { @include base.center-block(44rem); padding: 3rem 1.25rem; }
+h1 { @include base.apply((text: base.$heading, space: (outside: 0 0 .5))); }
+
+.welcome p { @include base.apply(base.$welcome); }
+.welcome p:nth-child(2) { transition-delay: 1s; }
+.card { @include base.apply(base.$card); margin-top: 2rem; }
+.acts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+
+button { @include base.apply(base.$button); cursor: pointer; }
+button.plain { @include base.apply(base.$button-plain); }
+.portrait { @include base.apply((shape: base.$circle, coloring: base.$key)); @include base.center-inside; width: 4rem; }
+@include base.below(30rem) { main { padding-top: 2rem; } }

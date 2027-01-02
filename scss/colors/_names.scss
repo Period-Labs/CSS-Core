@@ -1,0 +1,16 @@
+// How a named color is chosen. Each name has a canonical value, and may have a compatible one.
+//   canonical    the value derived from the source that defines the name
+//   compatible   the value the name is widely known by on the Web
+// A name without a compatible value falls back to its canonical value.
+@use 'sass:map';
+@use 'sass:list';
+
+$series: (canonical, compatible);
+
+@function source($names, $name, $prefer) {
+  @if not list.index($series, $prefer) { @error 'CSS Core: "#{$prefer}" is not a series of named colors. Use: #{$series}.'; }
+  @if not map.has-key($names, $name) { @error 'CSS Core: no color is named "#{$name}".'; }
+  @if map.get($names, $name, $prefer) { @return $prefer; }
+  @return canonical;
+}
+@function pick($names, $name, $prefer) { @return map.get($names, $name, source($names, $name, $prefer)); }

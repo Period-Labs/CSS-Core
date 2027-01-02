@@ -18,8 +18,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.63.0 tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 sass@2.3.0 tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Site system
+        run: |
+          node conformance/site.mjs
+          node tools/build-names.mjs conformance/fixtures/names.csv conformance/fixtures/_names.scss
+          git diff --exit-code
+        env:
+          BROWSER: ${{ matrix.browser }}
       - name: Conformance vectors
         run: |
           node conformance/run.mjs

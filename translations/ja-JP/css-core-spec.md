@@ -3,7 +3,7 @@ pdm_translation: "0.1"
 translation_of: css-core-spec
 locale: ja-JP
 canonical_file: docs/css-core-spec.md
-canonical_updated_at: 2027-01-01
+canonical_updated_at: 2027-01-02
 ---
 
 # CSS Core 仕様
@@ -15,6 +15,8 @@ canonical_updated_at: 2027-01-01
 CSSは、どの宣言が勝つかを決めます。しかし、要素がデザインの中でどういう位置にあるかは知りません。CSS Coreはその位置に名前を与え、どこでも同じように振る舞うことを保証します。
 
 あわせて、理由と、それに答える物理値を結びつけます。なぜこの形、この余白、この動きなのか。見た目や動きは理由の結果です。CSS Coreでは、要素が宣言するのは値ではなく理由です。
+
+`css-core/0.3`から、HTMLで役と理由を宣言することは任意です。[サイトシステム](css-core-site-spec.md)には必要ありません。
 
 どの位置に置くかは設計者が決め、どう見せるかはブランドが決めます。CSS Coreはどちらも決めません。
 

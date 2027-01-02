@@ -19,24 +19,26 @@
 @property --motion-opacity { syntax: "*"; inherits: false; }
 @property --motion-delay   { syntax: "*"; inherits: false; }
 
+/* Every private value below exists only when the input it needs was supplied.
+ * When none was, revert-layer leaves the property as if CSS Core were absent. */
 @layer css-core.motion {
-  :where([data-reason]) { opacity: var(--motion-opacity, revert-layer); }
+  :where([data-reason]:not([data-reason=""])) {
+    opacity: var(--motion-opacity, revert-layer);
+    /* Where the time of a reason is in force, it replaces the component's own. Here it is zero, for reduced motion. */
+    --_time: all calc(0 * var(--motion-duration)) linear;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    :where([data-reason]) {
-      /* Adding zero times x or y makes the value exist only when at least one of them was supplied.
-         Otherwise the property is left alone, and the element gets no stacking context it did not ask for. */
-      --_move: calc(var(--motion-x, 0px) + 0 * var(--motion-x, var(--motion-y))) var(--motion-y, 0px);
+    :where([data-reason]:not([data-reason=""])) {
+      --_move-x: var(--motion-x) var(--motion-y, 0px);
+      --_move-y: 0px var(--motion-y);
       --_depth: perspective(var(--motion-perspective)) translateZ(var(--motion-z));
-      translate: var(--_move, revert-layer);
+      translate: var(--_move-x, var(--_move-y, revert-layer));
       rotate: var(--motion-rotate, revert-layer);
       transform: var(--_depth, revert-layer);
-    }
-    /* The root never moves, so its own transitions are left alone. */
-    :where([data-reason]:not(:root)) {
-      transition-property: translate, rotate, transform, opacity;
-      transition-duration: var(--motion-duration, 0s);
-      transition-timing-function: var(--motion-curve, revert-layer);
-      transition-delay: var(--motion-delay, 0s);
+      --_pace: var(--motion-duration) var(--motion-curve, ease) var(--motion-delay, 0s);
+      --_time: translate var(--_pace), rotate var(--_pace), transform var(--_pace), opacity var(--_pace);
     }
   }
+  /* The root never moves, so its own transitions are left alone. */
+  :where([data-reason]:not([data-reason=""], :root)) { transition: var(--_time, revert-layer); }
 }

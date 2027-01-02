@@ -1,12 +1,14 @@
-// node conformance/layers.mjs [tailwind-build.css]    CC-12 to CC-16
+// node conformance/layers.mjs [tailwind-build.css]    CC-01, CC-12 to CC-16, and the first half of CC-17
+// The Tailwind build: npx @tailwindcss/cli -i conformance/tailwind.css -o tailwind-build.css    (tailwindcss and @tailwindcss/cli 4.3.5)
 import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
 const playwright = await import('playwright').catch(() => import(process.env.PLAYWRIGHT_PATH));
 const here = path.dirname(fileURLToPath(import.meta.url)), src = f => fs.readFileSync(path.join(here, '../src', f), 'utf8');
 const browser = await playwright[process.env.BROWSER ?? 'chromium'].launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {});
 const page = await browser.newPage(); let failed = 0, n = 0;
 const order = '@layer reset, theme, base, components, css-core, utilities;', all = [order, src('core.css'), src('abstract.css'), src('physical.css')];
-const look = () => page.evaluate(() => { const t = document.querySelector('#t'); if (!t) return null; const s = getComputedStyle(t);
-  return {translate: s.translate, rotate: s.rotate, transform: s.transform === 'none' ? 'none' : 'some', opacity: s.opacity, duration: s.transitionDuration, delay: s.transitionDelay, curve: s.transitionTimingFunction, property: s.transitionProperty,
+// A list whose items are all the same is read as that one item.
+const look = () => page.evaluate(() => { const one = v => { const l = v.split(/,\s*(?![^(]*\))/); return new Set(l).size === 1 ? l[0] : v; }; const t = document.querySelector('#t'); if (!t) return null; const s = getComputedStyle(t);
+  return {translate: s.translate, rotate: s.rotate, transform: s.transform === 'none' ? 'none' : 'some', opacity: s.opacity, duration: one(s.transitionDuration), delay: one(s.transitionDelay), curve: one(s.transitionTimingFunction), property: s.transitionProperty,
     fill: s.backgroundColor, radius: s.borderTopLeftRadius, pad: s.paddingLeft, size: s.fontSize, line: s.borderTopWidth, family: s.fontFamily}; });
 const read = async (css, body, reduced) => { await page.emulateMedia({reducedMotion: reduced ? 'reduce' : 'no-preference'});
   await page.setContent(`<!doctype html><style>${css.join('</style><style>')}</style><body>${body}`); return look(); };
@@ -15,17 +17,37 @@ const M = {x: '40px', y: '-20px', z: '-50px', rotate: '10deg', opacity: '0.2', d
 const rule = (s, o) => `${s}{${Object.entries(o).map(([k, v]) => `--motion-${k}:${v}`).join(';')}}`, el = '<p id=t data-reason=a>x</p>', still = {translate: 'none', rotate: 'none', transform: 'none', opacity: '1'};
 const full = {translate: '40px -20px', rotate: '10deg', transform: 'some', opacity: '0.2', duration: '0.4s', curve: 'linear', delay: '0.1s'};
 is('motion', await read([...all, rule('[data-reason~=a]', M)], el), full);
-const without = {x: {translate: '0px -20px'}, y: {translate: '40px'}, z: {transform: 'none'}, rotate: {rotate: 'none'}, opacity: {opacity: '1'}, duration: {duration: '0s'}, curve: {curve: 'ease'}, delay: {delay: '0s'}, perspective: {transform: 'none'}};
+const without = {x: {translate: '0px -20px'}, y: {translate: '40px'}, z: {transform: 'none'}, rotate: {rotate: 'none'}, opacity: {opacity: '1'}, duration: {duration: '0s', delay: '0s', curve: 'ease'}, curve: {curve: 'ease'}, delay: {delay: '0s'}, perspective: {transform: 'none'}};
 for (const [k, w] of Object.entries(without)) { const o = {...M}; delete o[k]; is(`without-${k}`, await read([...all, rule('[data-reason~=a]', o)], el), {...full, ...w}); }
 // CC-14: reasons compose value by value; the nearer one wins; a displacement stays on its own element.
 is('site-and-element', await read([...all, rule('[data-reason~=slow]', {duration: '0.9s', perspective: '600px'}), rule('[data-reason~=a]', {z: '-50px'})], `<div data-reason=slow>${el}</div>`), {...still, transform: 'some', duration: '0.9s'});
 is('nearer-wins', await read([...all, rule('[data-reason~=slow]', {duration: '0.9s'}), rule('[data-reason~=a]', {duration: '0.1s'})], `<div data-reason=slow>${el}</div>`), {duration: '0.1s'});
 is('two-on-one-element', await read([...all, rule('[data-reason~=a]', {x: '40px'}), rule('[data-reason~=b]', {rotate: '10deg'})], '<p id=t data-reason="a b">x</p>'), {...still, translate: '40px', rotate: '10deg'});
 is('displacement-does-not-leak', await read([...all, rule('[data-reason~=b]', M)], `<div data-reason=b>${el}</div>`), {...still, delay: '0s', duration: '0.4s'});
-// CC-13: no reason, no motion. CC-01
+// CC-17: no reason, no motion.
 is('no-reason-no-motion', await read([...all, rule('#t', M)], '<p id=t>x</p>'), {...still, duration: '0s'});
-is('reason-without-motion-is-left-alone', await read([...all, '@layer components{#t{translate:3px;transform:scale(2);opacity:.5}}'], el), {translate: '3px', transform: 'some', opacity: '0.5'});
+is('empty-list-is-no-reason', await read([...all, rule('#t', M)], '<p id=t data-reason="">x</p>'), {...still, duration: '0s'});
+// CC-14: a zero with or without a unit is a value like any other.
+for (const zero of ['0', '0px']) {
+  is(`x-${zero}-keeps-y`, await read([...all, rule('[data-reason~=a]', {x: zero, y: '20px'})], el), {...still, translate: '0px 20px'});
+  is(`y-${zero}-keeps-x`, await read([...all, rule('[data-reason~=a]', {x: '20px', y: zero})], el), {...still, translate: '20px'});
+  is(`x-reset-to-${zero}-by-another-reason`, await read([...all, rule('[data-reason~=b]', {x: '40px', y: '20px'}), rule('[data-reason~=a]', {x: zero})], '<p id=t data-reason="a b">x</p>'), {...still, translate: '0px 20px'});
+}
+is('zero-elsewhere', await read([...all, rule('[data-reason~=a]', {...M, z: '0', rotate: '0deg', opacity: '0'})], el), {...full, rotate: '0deg', opacity: '0'});
+is('broken-reference-is-not-supplied', await read([...all, rule('[data-reason~=a]', {x: 'var(--nothing)', y: '20px'})], el), {...still, translate: '0px 20px'});
+// CC-13: a component keeps its own transition until a reason supplies time, with and without reduced motion.
+const own = '@layer components{#t{transition:background-color .3s}}', kept = {property: 'background-color', duration: '0.3s'};
+for (const reduced of [false, true]) {
+  is(`transition-left-alone${reduced ? '-reduced' : ''}`, await read([...all, own, '[data-reason~=a]{--primary-fill:red}'], el, reduced), kept);
+  is(`displacement-alone-leaves-transition${reduced ? '-reduced' : ''}`, await read([...all, own, rule('[data-reason~=a]', {x: '40px'})], el, reduced), kept);
+}
+is('time-replaces-transition', await read([...all, own, rule('[data-reason~=a]', {duration: '0.4s'})], el), {property: 'translate, rotate, transform, opacity', duration: '0.4s'});
+is('time-replaces-transition-reduced', await read([...all, own, rule('[data-reason~=a]', {duration: '0.4s', delay: '0.1s'})], el, true), {duration: '0s', delay: '0s'});
+// CC-01
+is('reason-without-motion-is-left-alone', await read([...all, '@layer components{#t{translate:3px;rotate:5deg;transform:scale(2);opacity:.5}}'], el), {translate: '3px', rotate: '5deg', transform: 'some', opacity: '0.5'});
 is('reduced-motion', await read([...all, rule('[data-reason~=a]', M)], el, true), {...still, opacity: '0.2', duration: '0s'});
+await read([...all, '@layer components{html{transition:background-color .3s}}', rule('[data-reason~=slow]', {duration: '1s'})], '<p id=t>x</p>');
+is('root-keeps-its-transition', await page.evaluate(() => { document.documentElement.dataset.reason = 'slow'; return {property: getComputedStyle(document.documentElement).transitionProperty}; }), {property: 'background-color'});
 // Starting and pressing are standard CSS. The same inputs serve both.
 await read([...all, rule('[data-reason~=a]', {duration: '10s', curve: 'linear'}), `@starting-style{${rule('[data-reason~=a]', {x: '100px', opacity: '0'})}}`], '');
 const enter = await page.evaluate(() => { document.body.innerHTML = '<p id=t data-reason=a>x</p>'; const t = document.querySelector('#t'); getComputedStyle(t).opacity; const a = t.getAnimations(); a.forEach(x => { x.pause(); x.currentTime = 5000; });

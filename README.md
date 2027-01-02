@@ -33,7 +33,7 @@
 npm install playwright && npx playwright install chromium
 node conformance/run.mjs    # 適合テスト（役）
 node conformance/layers.mjs    # 適合テスト（層、理由、動き）
-node conformance/reasons.mjs page.html presentation.css    # 値のない理由の検出
+node conformance/reasons.mjs examples/reasons.html --click '[data-seat="0"]'    # 値のない理由の検出
 BROWSER=firefox node conformance/run.mjs    # firefox、webkitでも実行できる
 node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --reason caution    # ブランド検査
 ```

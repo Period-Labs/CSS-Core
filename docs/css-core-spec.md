@@ -74,7 +74,7 @@ A brand may own any number of colors. CSS Core knows neither their number nor th
 
 A reason answers the question "why does it look, or move, this way?" It is the designer's, so CSS Core MUST NOT know the name or the number of reasons. A system defines each by supplying the physical inputs and role values that the reason decides, and only those.
 
-An element declares its reasons with `data-reason`, a list separated by spaces. A reason holds over the element and what is inside it, except for a displacement (see Motion).
+An element declares its reasons with `data-reason`, a list separated by spaces. An empty value declares none. A reason holds over the element and what is inside it, except for a displacement (see Motion).
 
 ```css
 [data-reason~="hospitable"]  { --motion-duration: 2s; --space-unit: 5.5px; }   /* over one scene */
@@ -137,7 +137,7 @@ A component that gives a role its own look SHOULD hold references, not values. A
 - **CC-12** The reset is optional. Every other rule MUST hold without it.
 - **CC-13** A physical input not supplied MUST NOT be replaced by a value of CSS Core's choosing. The property falls back to its CSS initial or inherited value.
 - **CC-14** Reasons compose value by value. Removing one input MUST NOT change what the others do, except that `z` needs the viewing distance. A displacement MUST NOT reach another element.
-- **CC-15** Under `prefers-reduced-motion: reduce`, nothing travels and nothing takes time. Opacity still applies, because it may carry a state.
+- **CC-15** Under `prefers-reduced-motion: reduce`, nothing travels, and nothing governed by a reason's time takes time. A component's own transition, where no reason supplies time, is the component's responsibility. Opacity still applies, because it may carry a state.
 - **CC-16** The order of strength is reset, components, CSS Core, utilities. A presentation layer MUST hold references only, and the same reasons MUST give the same look under each.
 - **CC-17** An element that declares no reason MUST NOT be moved by CSS Core, even when motion values are supplied. A reason that supplies no value MUST be detectable.
 
@@ -149,7 +149,7 @@ An implementation conforms when it passes every case in `conformance/vectors.jso
 
 - CSS Core can tell that a reason has a name and a value. It cannot tell whether the reason is a good one, or whether the value answers it.
 - While `--motion-x`, `-y`, `-z` or `-rotate` is supplied, the element forms a containing block, as with any transform. An element at rest does not.
-- An element with a reason has its `transition` set by CSS Core. A component that needs another transition writes it in the utilities layer or outside layers.
+- While `--motion-duration` is in force, it replaces the `transition` of every element with a reason, colors included. A component that needs another transition there writes it in the utilities layer or outside layers. Where no reason supplies time, the component keeps its own.
 - CSS Core cannot say that a role was chosen badly, for example that an important action is too quiet.
 - The brand check finds identical looks, not merely similar ones. Contrast is the brand's responsibility.
 - Color alone does not convey meaning. The text or markup must also state it.

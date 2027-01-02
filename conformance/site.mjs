@@ -69,8 +69,9 @@ fs.rmSync(tmp, {recursive: true});
 // In a browser.
 const browser = await playwright[process.env.BROWSER ?? 'chromium'].launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {}), page = await browser.newPage();
 const states = '(coloring: (fill: rgb(1, 1, 1), text: white), time: (duration: 10s, curve: linear), hover: (coloring: (fill: rgb(2, 2, 2)), shape: (radius: 9px)), press: (coloring: (fill: rgb(4, 4, 4)), motion: (y: 9px, opacity: .5), time: (duration: 0s)), disabled: (coloring: (fill: rgb(3, 3, 3))), enter: (motion: (x: 100px, opacity: 0)))';
+// The border is stated, because a browser may give its own button another one on hover.
 const put = async (attr, {reduced = false, style = states, before = '', after = '', rest = true} = {}) => { await page.mouse.move(0, 0); await page.emulateMedia({reducedMotion: reduced ? 'reduce' : 'no-preference'});
-  await page.setContent(`<!doctype html><style>body{padding:50px}button{width:100px;height:50px}${before}</style><style id=s>${build(`button { @include core.apply(${style}); }`)}</style><style>${after}</style><body>`);
+  await page.setContent(`<!doctype html><style>body{padding:50px}button{width:100px;height:50px;border:2px solid black}${before}</style><style id=s>${build(`button { @include core.apply(${style}); }`)}</style><style>${after}</style><body>`);
   await page.evaluate(a => { document.body.innerHTML = `<button id=t ${a}>x</button>`; getComputedStyle(document.querySelector('#t')).opacity; }, attr); if (rest) await look(); };
 const look = (finish = true) => page.evaluate(f => { const t = document.querySelector('#t'); if (f) t.getAnimations().forEach(a => a.finish()); const s = getComputedStyle(t); return {fill: s.backgroundColor, translate: s.translate, opacity: s.opacity, radius: s.borderTopLeftRadius}; }, finish);
 const over = async () => { await page.mouse.move(100, 75); if (!await page.evaluate(() => document.querySelector('#t').matches(':hover'))) throw Error('the pointer is not over the element'); };

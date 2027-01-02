@@ -1,0 +1,4 @@
+// 使い方：@use 'css-core/presentation/plain' with ($space: 1.5, $key: #595857);
+// 何も書かなければ、無難のまま。
+@forward 'base';
+@forward 'parts' show cards;

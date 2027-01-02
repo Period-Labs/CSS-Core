@@ -1,0 +1,4 @@
+// 無難のまま。サイトが書くのは、並べ方と、どこにどのボタンを使うかだけ。
+@use '../../presentation/plain' as plain;
+.cards { @include plain.cards; > * { @include plain.apply(plain.$card); } }
+.quiet { @include plain.apply(plain.$button-quiet); }

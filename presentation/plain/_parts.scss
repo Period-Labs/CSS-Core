@@ -1,0 +1,62 @@
+// 無難のparts：HTMLの要素に、baseの名前を当てる。baseレイヤーに出すので、サイトのpartsのほうが強い。
+@use 'base' as plain;
+@use '../../scss/reset';
+
+$one: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+$thin: calc(var(--plain-text) / 16);
+$line: $thin solid;
+
+:root { @include plain.origins; }
+
+@layer base {
+  body { @include plain.apply(plain.$page); }
+
+  // 流れ。続くものの間は1行、見出しの後は半分、章の前は2行
+  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, td) > * + * { margin-block-start: $one; }
+  :where(h1, h2, h3, h4) + * { margin-block-start: calc(#{$one} / 2); }
+  :where(main, section, article) > * + h2 { margin-block-start: calc(#{$one} * 2); }
+
+  h1 { @include plain.apply(plain.heading(3)); }
+  h2 { @include plain.apply(plain.heading(2)); }
+  h3 { @include plain.apply(plain.heading(1)); }
+  h4 { @include plain.apply(plain.heading(0)); }
+  p, li, dd, blockquote, figcaption { max-width: plain.chars(40); }
+  a { color: var(--plain-key); }
+  strong, b, dt, th, label, legend, summary { font-weight: 700; }
+  small, figcaption { font-size: plain.chars(.9); }
+  figcaption, small { color: plain.ink(.72); }
+  blockquote { border-inline-start: calc(#{$thin} * 3) solid plain.ink(.2); padding-inline-start: $one; }
+
+  main :where(ul, ol):not([class]) { padding-inline-start: 1.5em; }
+  main :where(ul):not([class]) { list-style: disc; }
+  main :where(ol):not([class]) { list-style: decimal; }
+  :where(li) + li { margin-block-start: calc(#{$one} / 4); }
+
+  table { border-collapse: collapse; }
+  th, td { text-align: start; vertical-align: top; border-block-end: $line plain.ink(.2); @include plain.apply((space: (inside: .3 .5 .3 0))); }
+  hr { border-block-start: $line plain.ink(.2); }
+  code, kbd, samp, pre { font-family: ui-monospace, monospace; }
+  pre { overflow-x: auto; @include plain.apply((coloring: (fill: plain.ink(.05), text: var(--plain-ink)), shape: (radius: 1), space: (inside: .5))); }
+
+  button, [type="button"], [type="submit"], [type="reset"] { @include plain.apply(plain.$button); cursor: pointer; &:is(:disabled, [aria-disabled="true"]) { cursor: default; } }
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea {
+    @include plain.apply(plain.$field); display: block; width: 100%; max-width: plain.chars(25);
+  }
+  select { min-block-size: calc(1em * var(--plain-lead) + 1.1em + #{$thin} * 2); }  // ほかの欄と同じ高さ
+  :is(p, div):has(> button:first-child) { display: flex; flex-wrap: wrap; gap: calc(#{$one} / 2); max-width: none; }
+  [type="checkbox"], [type="radio"], [type="range"], progress { accent-color: var(--plain-key); }
+  [type="checkbox"], [type="radio"] { inline-size: 1.25em; block-size: 1.25em; vertical-align: -.25em; }
+  label:has(> [type="checkbox"], > [type="radio"]) { display: block; font-weight: inherit; }
+
+  // ページの骨組み。上に名前と案内、中央に本文、下に補足
+  body > main { max-width: plain.chars(60); margin-inline: auto; @include plain.apply((space: (inside: 2 1))); }
+  body > :is(header, footer) { display: flex; flex-wrap: wrap; gap: 0 $one; align-items: center; justify-content: space-between; padding: calc(#{$one} / 2) max(#{$one}, (100% - #{plain.chars(60)}) / 2 + #{$one}); }  // 左右の端を本文とそろえる
+  body > header { border-block-end: $line plain.ink(.2); }
+  body > footer { border-block-start: $line plain.ink(.2); color: plain.ink(.72); }
+  nav ul { display: flex; flex-wrap: wrap; gap: 0 $one; }
+  nav li + li { margin: 0; }
+  nav a { display: inline-block; padding-block: .25em; }
+}
+
+// 並べるもの。入るだけ横に並び、狭ければ縦になる
+@mixin cards($min: 15) { display: grid; gap: $one; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{plain.chars($min)}), 1fr)); > * { max-width: none; margin: 0; } }

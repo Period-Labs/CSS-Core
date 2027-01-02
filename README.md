@@ -22,7 +22,7 @@ $button: core.style((
 button { @include base.apply(base.$button); }
 ```
 
-契約にない名前や型の違う値を書くと、使える名前を示してビルドが止まります。余白の基準（`$unit`）のようにサイトが決める値は、決めずに使うと止まります。出力は普通のCSSです。
+契約にない名前や型の違う値を書くと、使える名前を示してビルドが止まります。単位のない数は、サイトが決めた基準（余白なら`$unit`）の何倍かを表します。基準を決めずに使うと止まります。出力は普通のCSSです。
 
 使うときは、サイトのフォルダに`css-core`という名前で置きます。
 
@@ -30,6 +30,29 @@ button { @include base.apply(base.$button); }
 git clone https://github.com/Period-Labs/CSS-Core css-core
 npm install sass
 npx sass -I . parts.scss parts.css
+```
+
+### 無難から始める
+
+CSS Coreは見た目を決めないので、それだけでは文章が並ぶだけです。まだ何も決めていないサイトのために、「無難」というPresentationを添えています（[値の根拠](presentation/plain/README.md)）。サイトは、無難からの差だけを書きます。
+
+```scss
+// site.scss   無難の何倍かで書く。何も書かなければ無難のまま
+@use 'css-core/presentation/plain' as plain with (
+  $space: 1.5,      // 余白を1.5倍
+  $lead: 1.18,      // 行間を1.18倍
+  $key: #595857,    // キーカラー
+);
+```
+
+[見本ページ](examples/plain/index.html)は、同じHTMLのまま[無難](examples/plain/plain.scss)と[上質](examples/plain/refined.scss)を切り替えられます。
+
+### 画面の幅
+
+```scss
+.side { @include core.room; }                                  // この場所の幅を測る
+@include core.room-below(20) { .card { display: block; } }     // 20文字分より狭ければ
+img.hero { max-width: core.$fhd-ls; }                          // フルHDの長辺。短辺は $fhd-ss
 ```
 
 ### 和名
@@ -51,13 +74,14 @@ npx sass -I . parts.scss parts.css
 `@use 'colors' as 色名;`で読み込み、`色名.$藍色`や`色名.color('暖簾の藍')`で使います。
 
 - [仕様（英語・正本）](docs/css-core-site-spec.md) / [日本語訳](translations/ja-JP/css-core-site-spec.md)
-- [この形にした理由と、退けた案](translations/ja-JP/2027-01-02-css-core-site-system-decision.md)
+- [この形にした理由と、退けた案](translations/ja-JP/2027-01-02-css-core-site-system-decision.md)、[「無難」についての決定](translations/ja-JP/2027-01-02-css-core-plain-decision.md)
 - [見本サイト](examples/site/)：[トーン「上質」](examples/site/tones/_refined.scss)、[色名](examples/site/_colors.scss)、[base](examples/site/_base.scss)、[parts](examples/site/parts.scss)
 
 ```sh
 npm install --no-save sass playwright && npx playwright install chromium
 npx sass --no-source-map examples/site/parts.scss examples/site/parts.css
-node conformance/site.mjs    # 適合テスト（サイトシステム）
+node conformance/site.mjs     # 適合テスト（サイトシステム）
+node conformance/plain.mjs    # 「無難」の検査
 ```
 
 ## 任意：HTMLで役と理由を宣言する

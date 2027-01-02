@@ -8,12 +8,12 @@
 $looks: (
   coloring: (fill: color, text: color, line: color),
   text: (family: any, size: size, weight: weight, leading: leading, tracking: number),
-  shape: (radius: size, ratio: ratio, line: thickness),
+  shape: (radius: corner, ratio: ratio, line: thickness),
   align: align,
   space: (outside: outside, inside: inside),
   effect: (shadow: any, surface: any),
 );
-$motion: (x: distance, y: distance, z: depth, perspective: thickness, rotate: angle, opacity: opacity);
+$motion: (x: distance, y: distance, z: depth, perspective: away, rotate: angle, opacity: opacity);
 $time: (duration: duration, curve: curve, delay: time);
 $state: map.merge($looks, (motion: $motion));
 $contract: map.merge($looks, (
@@ -45,8 +45,10 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
   @if meta.type-of($v) != number or (not $negative and $v < 0 * $v) { @return false; }
   @return $v == 0 and math.is-unitless($v) or -unit($v, $lengths) or ($percent and math.unit($v) == '%');
 }
+// Seconds, or steps of $time.
+@function is-time($v) { @return meta.type-of($v) == number and (math.is-unitless($v) or -unit($v, ('s', 'ms'))); }
 @function -is-space($v, $outside) {
-  @if meta.type-of($v) == map or list.length($v) < 1 or list.length($v) > 4 or list.separator($v) == comma { @return false; }
+  @if meta.type-of($v) == map or list.length($v) < 1 or list.length($v) > 4 or list.index((comma, slash), list.separator($v)) or list.is-bracketed($v) { @return false; }
   @each $x in $v {
     $steps: meta.type-of($x) == number and math.is-unitless($x) and ($outside or $x >= 0);
     @if not (reference($x) or $steps or is-length($x, true, $outside) or ($outside and -word($x, (auto,)))) { @return false; }
@@ -62,12 +64,14 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
   @if $type == curve { @return -word($v, (linear, ease, ease-in, ease-out, ease-in-out)); }
   @if $type == weight and -word($v, (normal, bold)) { @return true; }
   @if meta.type-of($v) != number { @return false; }
+  $step: math.is-unitless($v);
   @if $type == size { @return is-length($v, true); }
-  @if $type == thickness { @return is-length($v); }
-  @if $type == distance { @return is-length($v, true, true); }
-  @if $type == depth { @return is-length($v, false, true); }
+  @if $type == corner { @return is-length($v, true) or ($step and $v >= 0); }
+  @if $type == thickness or $type == away { @return is-length($v) or ($step and $v >= 0); }
+  @if $type == distance { @return is-length($v, true, true) or $step; }
+  @if $type == depth { @return is-length($v, false, true) or $step; }
   @if $type == angle { @return -unit($v, ('deg', 'grad', 'rad', 'turn')); }
-  @if $type == time or $type == duration { @return -unit($v, ('s', 'ms')) and ($type == time or $v >= 0s); }
+  @if $type == time or $type == duration { @return is-time($v) and ($type == time or $v >= 0 * $v); }
   @if not math.is-unitless($v) { @return false; }
   @if $type == number { @return true; }
   @if $type == leading { @return $v >= 0; }

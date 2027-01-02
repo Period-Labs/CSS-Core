@@ -56,10 +56,13 @@
     font-family: system-ui, sans-serif;
     font-size: var(--plain-text);
     line-height: var(--plain-lead);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
-  img, video {
+  :is(img, video)[width] {
     height: auto;
+  }
+  :is(img, video)[height]:not([width]) {
+    object-fit: contain;
   }
   iframe, embed, object, input {
     max-width: 100%;
@@ -67,10 +70,7 @@
   fieldset {
     min-inline-size: 0;
   }
-  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, td) > * + * {
-    margin-block-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
-  }
-  :where(p, ul, ol, dl, pre, blockquote, figure, table) + :where(p, ul, ol, dl, pre, blockquote, figure, table) {
+  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, dd, td) > * + *, :where(div:not([class])) > * + :where(p, ul, ol, dl, pre, blockquote, figure, table) {
     margin-block-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
   }
   :where(dd) + :where(dt) {
@@ -144,7 +144,6 @@
     overflow-x: auto;
   }
   th, td {
-    overflow-wrap: break-word;
     text-align: start;
     vertical-align: top;
     border-block-end: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
@@ -228,11 +227,11 @@
   select:not([multiple], [size]) {
     block-size: calc(1em * var(--plain-lead) + 1.1em + calc(var(--plain-text) / 16) * 2);
   }
-  :is(p, div):has(> button):not(:has(> :not(button, a))) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2);
-    max-width: none;
+  :where(p, div):not([class]) > button {
+    margin-block: 0.25em;
+  }
+  :where(p, div):not([class]) > button:has(+ button) {
+    margin-inline-end: 0.5em;
   }
   [type=checkbox], [type=radio], [type=range], progress {
     accent-color: var(--plain-key);
@@ -261,6 +260,9 @@
     align-items: center;
     justify-content: space-between;
     padding: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2) max(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)), (100% - calc(var(--plain-text) * 60)) / 2 + calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)));
+  }
+  body > :is(header, footer) > * {
+    min-width: 0;
   }
   body > header {
     border-block-end: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));

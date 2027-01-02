@@ -65,7 +65,7 @@ button { @include base.apply(base.$button); }
 | SS-08 | ホバーは、ポインターがホバーできる環境だけで効く |
 | SS-09 | `prefers-reduced-motion: reduce`では、移動も遷移時間もない。色と不透明度は変わる |
 | SS-10 | フォーカス表示を変えない |
-| SS-11 | 色名は選んだ系列に従い、なければcanonicalに戻る（「色名」を参照） |
+| SS-11 | 色名は、サイト自身の値、選んだ系列、canonicalの順に探して決める（「色名」を参照） |
 
 ## Presets（プリセット）
 
@@ -86,9 +86,21 @@ button { @include base.apply(base.$button); }
 | `canonical` | 名前を定めている出典から導いた値 | 必須。出典と換算方法を記録する |
 | `compatible` | その名前の色としてWebで広く知られている値 | 任意。どこから集めたかを記録する |
 
-`$prefer`でサイト全体の系列を選びます。既定は`canonical`です。`color(名前, 系列)`なら、その名前だけ選べます。compatibleの値がない名前にはcanonicalの値を使い、どちらを使ったかは`source(名前, 系列)`でわかります。知らない名前や系列はビルドを止めます。
+`$prefer`でサイト全体の系列を選びます。既定は`canonical`です。compatibleの値がない名前には、canonicalの値を使います。
 
-和名では、canonicalの出典をJIS Z 8102とします。JISが示すのはsRGBではなくマンセル値なので、canonicalの値は換算値であり、JISが示した値ではありません。表を公開してよいかを確認できていないため、和名の値はまだ入れていません。
+サイトは`$own`で自分のセットを作れます。共通の色名に重ねる形です。
+
+```scss
+// サイトの colors.scss
+@forward 'css-core/scss/colors/ja' with (
+  $prefer: compatible,
+  $own: ('藍色': canonical, '桜色': #fbe4e6, '暖簾の藍': #14536b)
+);
+```
+
+`$own`では、名前ごとに系列を選ぶ、サイト独自の値を与える、名前を足す、の3つができます。`$藍色`も`color('藍色')`もサイトのセットに従い、足した名前は`color()`で読みます。共通の値は変わりません。`color(名前, 系列)`は`$own`を通らないからです。`source(名前)`で、値が`own`、`compatible`、`canonical`のどれかがわかります。知らない名前や系列、色でない値はビルドを止めます。
+
+和名では、canonicalの出典をJIS Z 8102とします。JISが示すのはsRGBではなくマンセル値なので、canonicalの値は換算値であり、JISが示した値ではありません。`scss/colors/ja`に145色を両方の系列で入れています。出典、換算方法、不確かな値は[`scss/colors/ja.md`](../../scss/colors/ja.md)にあります。
 
 ## Print（印刷、構想のみ）
 

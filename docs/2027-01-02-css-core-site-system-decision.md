@@ -35,6 +35,7 @@ A site writes its rules in base, and parts call them by name. CSS Core holds the
 | `color` for the set of fill, text and line | It reads as one color |
 | `paint`, `ink` for the same set | `paint()` is a CSS function, and ink belongs to print |
 | One value for each traditional color name | Converted JIS values and the values known on the Web differ visibly for many names, and each has its use. One can be traced to its definition, the other is what people recognize |
+| Letting a site rewrite the shared color values | The same name would no longer be traceable. A site's own set lies over them instead |
 | Automatic conversion between screen and CMYK colors | The result depends on ink, paper and press |
 
 The two series of named colors are called canonical and compatible. Canonical is the default and the fallback because it can be traced to its definition.
@@ -43,4 +44,4 @@ The two series of named colors are called canonical and compatible. Canonical is
 
 - css-core/0.2 stays valid. Nothing that uses it needs to change.
 - A site needs a Sass build. The CSS it delivers needs nothing.
-- Japanese color values wait until the right to publish them is confirmed. The mechanism and its tests use sample names.
+- The Owner decided to publish the Japanese color values with their sources. Two Munsell values have not been checked against the text of JIS Z 8102 (`scss/colors/ja.md`).

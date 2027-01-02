@@ -1,16 +1,49 @@
 // How a named color is chosen. Each name has a canonical value, and may have a compatible one.
 //   canonical    the value derived from the source that defines the name
 //   compatible   the value the name is widely known by on the Web
-// A name without a compatible value falls back to its canonical value.
+//   own          the value the site gives the name, or a name the site adds
+// The site's own value comes first, then the series it prefers, then canonical.
+// Asking for a series by name passes over the site's own value, so the shared values can always be reached.
 @use 'sass:map';
 @use 'sass:list';
+@use 'sass:meta';
 
 $series: (canonical, compatible);
 
-@function source($names, $name, $prefer) {
-  @if not list.index($series, $prefer) { @error 'CSS Core: "#{$prefer}" is not a series of named colors. Use: #{$series}.'; }
-  @if not map.has-key($names, $name) { @error 'CSS Core: no color is named "#{$name}".'; }
-  @if map.get($names, $name, $prefer) { @return $prefer; }
+@function -is-series($v) { @return meta.type-of($v) == string and list.index($series, $v) != null; }
+
+@function check-own($names, $own) {
+  @if $own == () { @return $own; }
+  @if meta.type-of($own) != map { @error 'CSS Core: $own takes names and colors, in parentheses.'; }
+  @each $name, $v in $own {
+    @if -is-series($v) {
+      @if not map.has-key($names, $name) { @error 'CSS Core: no color is named "#{$name}", so it has no #{$v} value.'; }
+    } @else if meta.type-of($v) != color {
+      @error 'CSS Core: "#{$name}" takes a color or one of #{$series}, not #{meta.inspect($v)}.';
+    }
+  }
+  @return $own;
+}
+
+@function source($names, $own, $name, $from, $prefer) {
+  @if not -is-series($prefer) { @error 'CSS Core: "#{$prefer}" is not a series of named colors. Use: #{$series}.'; }
+  @if $from and not -is-series($from) { @error 'CSS Core: "#{$from}" is not a series of named colors. Use: #{$series}.'; }
+  $mine: map.get($own, $name);
+  @if $mine and not $from {
+    @if meta.type-of($mine) == color { @return own; }
+    $from: $mine;
+  }
+  @if not map.has-key($names, $name) {
+    @if $mine { @error 'CSS Core: "#{$name}" is the site\'s own color, and has no #{$from} value.'; }
+    @error 'CSS Core: no color is named "#{$name}".';
+  }
+  $from: $from or $prefer;
+  @if map.get($names, $name, $from) { @return $from; }
   @return canonical;
 }
-@function pick($names, $name, $prefer) { @return map.get($names, $name, source($names, $name, $prefer)); }
+
+@function pick($names, $own, $name, $from, $prefer) {
+  $source: source($names, $own, $name, $from, $prefer);
+  @if $source == own { @return map.get($own, $name); }
+  @return map.get($names, $name, $source);
+}

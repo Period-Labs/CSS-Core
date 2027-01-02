@@ -24,9 +24,27 @@ button { @include base.apply(base.$button); }
 
 契約にない名前や型の違う値を書くと、使える名前を示してビルドが止まります。出力は普通のCSSです。
 
+### 和名
+
+145色を、JISからの換算値（`canonical`）と、Webで見慣れた値（`compatible`）の2系列で持っています（[出典](scss/colors/ja.md)）。サイトは自分のセットを重ねられます。
+
+```scss
+// colors.scss   このサイトの色名
+@forward 'css-core/scss/colors/ja' with (
+  $prefer: compatible,
+  $own: (
+    '藍色': canonical,      // この色だけ系列を変える
+    '桜色': #fbe4e6,        // サイト独自の値にする
+    '暖簾の藍': #14536b,    // 名前を足す
+  )
+);
+```
+
+`@use 'colors' as 色名;`で読み込み、`色名.$藍色`や`色名.color('暖簾の藍')`で使います。
+
 - [仕様（英語・正本）](docs/css-core-site-spec.md) / [日本語訳](translations/ja-JP/css-core-site-spec.md)
 - [この形にした理由と、退けた案](translations/ja-JP/2027-01-02-css-core-site-system-decision.md)
-- [見本サイト](examples/site/)：[トーン「上質」](examples/site/tones/_refined.scss)、[base](examples/site/_base.scss)、[parts](examples/site/parts.scss)
+- [見本サイト](examples/site/)：[トーン「上質」](examples/site/tones/_refined.scss)、[色名](examples/site/_colors.scss)、[base](examples/site/_base.scss)、[parts](examples/site/parts.scss)
 
 ```sh
 npm install sass playwright && npx playwright install chromium

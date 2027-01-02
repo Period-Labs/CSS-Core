@@ -1,11 +1,12 @@
 // base：サイトの決まりを、一度だけ書く。
 @use 'sass:map';
 @use 'tones/refined' as tone;
+@use 'colors' as 色名;
 @forward '../../scss' with ($unit: 1em, $ratio: tone.$ratio);
 @use '../../scss' as core;
 
 // 色
-$key-color: #14536b;
+$key-color: 色名.color('暖簾の藍');
 $ground: #f3f6f7;
 $ink: #1d2b31;
 $key: core.coloring($fill: $key-color, $text: white, $line: $key-color);

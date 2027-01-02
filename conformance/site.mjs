@@ -43,7 +43,17 @@ const names = (body, config = '') => flat(sass.compileString(`@use 'names' as n$
 is('canonical by default', names('a { b: n.$見本色; c: n.$片方色; }'), 'a { b: #111111; c: #333333; }');
 is('compatible, else canonical', names('a { b: n.$見本色; c: n.$片方色; }', ' with ($prefer: compatible)'), 'a { b: #222222; c: #333333; }');
 is('one name at a time', names("a { b: n.color('見本色', compatible); c: n.color('見本色'); d: n.source('片方色', compatible); }"), 'a { b: #222222; c: #111111; d: canonical; }');
-for (const [id, body, config, say] of [['unknown name', "a { b: n.color('無い色'); }", '', '無い色'], ['unknown series', 'a { b: n.$見本色; }', ' with ($prefer: popular)', 'popular']]) { n++; try { names(body, config); failed++; console.log(`FAIL ${id}: the build did not stop`); } catch (e) { if (!String(e.sassMessage).includes(say)) { failed++; console.log(`FAIL ${id}: ${e.sassMessage}`); } } }
+// The site's own set lies over the shared one, and never changes it.
+const own = " with ($prefer: compatible, $own: ('見本色': canonical, '片方色': #444444, '店の色': #555555))";
+is('own value, own choice, own name', names("a { b: n.$見本色; c: n.$片方色; d: n.color('店の色'); }", own), 'a { b: #111111; c: #444444; d: #555555; }');
+is('shared values stay', names("a { b: n.color('見本色', compatible); c: n.color('片方色', canonical); d: n.source('片方色'); e: n.source('片方色', compatible); }", own), 'a { b: #222222; c: #333333; d: own; e: canonical; }');
+for (const [id, body, config, say] of [['unknown name', "a { b: n.color('無い色'); }", '', '無い色'], ['unknown series', 'a { b: n.$見本色; }', ' with ($prefer: popular)', 'popular'], ['own of a wrong type', 'a { b: 1; }', " with ($own: ('見本色': 12px))", '見本色'], ['own series of an unknown name', 'a { b: 1; }', " with ($own: ('無い色': compatible))", '無い色'], ['a series of an own name', "a { b: n.color('店の色', canonical); }", own, '店の色']]) { n++; try { names(body, config); failed++; console.log(`FAIL ${id}: the build did not stop`); } catch (e) { if (!String(e.sassMessage).includes(say)) { failed++; console.log(`FAIL ${id}: ${e.sassMessage}`); } } }
+
+// The names that are supplied: every one can be read, in both series, and the site's example lays its own over them.
+const ja = (body, file) => flat(sass.compileString(`@use '${file}' as n;\n${body}`, {loadPaths: [path.join(here, '..')]}).css);
+const table = fs.readFileSync(path.join(here, '../scss/colors/ja.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
+is('ja', ja(`a { ${table.map(([t], i) => `a${i}: n.$${t}; b${i}: n.color('${t}', compatible);`).join(' ')} }`, 'scss/colors/ja').match(/#\w{6}/g).map(x => x.toUpperCase()), table.flatMap(r => [r[3], r[4]]));
+is('the set of the example', ja("a { b: n.$藍色; c: n.$桜色; d: n.$縹色; e: n.color('暖簾の藍'); }", 'examples/site/colors'), 'a { b: #234B6A; c: #fbe4e6; d: #2792C3; e: #14536b; }');
 
 // SS-07 to SS-10, in a browser.
 const browser = await playwright[process.env.BROWSER ?? 'chromium'].launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {}), page = await browser.newPage();

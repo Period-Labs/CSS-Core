@@ -1,0 +1,299 @@
+// Generated from ja.csv by tools/build-names.mjs. Do not edit. Sources: ja.md
+@use 'names' as names;
+$prefer: canonical !default;  // the series for the whole site: canonical or compatible
+$own: () !default;            // the site's own: name: color, or name: series
+$names: (
+  '鴇色': (canonical: #F7A3B8, compatible: #F4B3C2),
+  '躑躅色': (canonical: #CE487B, compatible: #E95295),
+  '桜色': (canonical: #F5DDDF, compatible: #FEF4F4),
+  '薔薇色': (canonical: #D34665, compatible: #E9546B),
+  '韓紅花': (canonical: #E2556E, compatible: #E95464),
+  '珊瑚色': (canonical: #FF8990, compatible: #F5B1AA),
+  '紅梅色': (canonical: #DB8A8D, compatible: #F2A0A1),
+  '桃色': (canonical: #DF888C, compatible: #F09199),
+  '紅色': (canonical: #BB1643, compatible: #D7003A),
+  '紅赤': (canonical: #B62441, compatible: #D9333F),
+  '臙脂': (canonical: #AB3542, compatible: #B94047),
+  '蘇芳': (canonical: #95494C, compatible: #9E3D3F),
+  '茜色': (canonical: #9F2038, compatible: #B7282E),
+  '赤': (canonical: #BC1A33, compatible: #E60033),
+  '朱色': (canonical: #EA504E, compatible: #EB6101),
+  '紅樺色': (canonical: #9E4340, compatible: #BB5548),
+  '紅緋': (canonical: #EA5147, compatible: #E83929),
+  '鉛丹色': (canonical: #CF4E40, compatible: #EC6D51),
+  '紅海老茶': (canonical: #6F3733, compatible: #A73836),
+  '鳶色': (canonical: #7D443E, compatible: #95483F),
+  '小豆色': (canonical: #935F58, compatible: #96514D),
+  '弁柄色': (canonical: #883C34, compatible: #8F2E14),
+  '海老茶': (canonical: #6C3934, compatible: #773C30),
+  '金赤': (canonical: #E75630, compatible: #EA5506),
+  '赤茶': (canonical: #AF503B, compatible: #BB5535),
+  '赤錆色': (canonical: #903629, compatible: #8A3319),
+  '黄丹': (canonical: #E96F42, compatible: #EE7948),
+  '赤橙': (canonical: #E55921, compatible: #EA5506),
+  '柿色': (canonical: #DC6134, compatible: #ED6D3D),
+  '肉桂色': (canonical: #B77662, compatible: #DD7A56),
+  '樺色': (canonical: #B94926, compatible: #CD5E3C),
+  '煉瓦色': (canonical: #944B38, compatible: #B55233),
+  '錆色': (canonical: #653D36, compatible: #6C3524),
+  '桧皮色': (canonical: #8A5D4F, compatible: #965036),
+  '栗色': (canonical: #74493A, compatible: #762F07),
+  '黄赤': (canonical: #D8650F, compatible: #EC6800),
+  '代赭': (canonical: #B66439, compatible: #BB5520),
+  '駱駝色': (canonical: #B47955, compatible: #BF794E),
+  '黄茶': (canonical: #B5652D, compatible: #E17B34),
+  '肌色': (canonical: #F0BE99, compatible: #FCE2C4),
+  '橙色': (canonical: #EE8612, compatible: #EE7800),
+  '灰茶': (canonical: #866654, compatible: #98623C),
+  '茶色': (canonical: #714B34, compatible: #965042),
+  '焦茶': (canonical: #584338, compatible: #6F4B3E),
+  '柑子色': (canonical: #F9A963, compatible: #F6AD49),
+  '杏色': (canonical: #DAA274, compatible: #F7B977),
+  '蜜柑色': (canonical: #EA8900, compatible: #F08300),
+  '褐色': (canonical: #6E3A09, compatible: #8A3B00),
+  '土色': (canonical: #A56E34, compatible: #BC763C),
+  '小麦色': (canonical: #D6A46E, compatible: #E49E61),
+  '琥珀色': (canonical: #B07C44, compatible: #BF783A),
+  '金茶': (canonical: #B87905, compatible: #F39800),
+  '卵色': (canonical: #F3C06E, compatible: #FCD575),
+  '山吹色': (canonical: #F7AD00, compatible: #F8B500),
+  '黄土色': (canonical: #BC8B3E, compatible: #C39143),
+  '朽葉色': (canonical: #877764, compatible: #917347),
+  '向日葵色': (canonical: #FEBE00, compatible: #FCC800),
+  '鬱金色': (canonical: #ECB200, compatible: #FABF14),
+  '砂色': (canonical: #C6BAA0, compatible: #DCD3B2),
+  '芥子色': (canonical: #C9AA62, compatible: #D0AF4C),
+  '黄色': (canonical: #ECC600, compatible: #FFD900),
+  '蒲公英色': (canonical: #ECC600, compatible: #FFD900),
+  '鶯茶': (canonical: #6D5F37, compatible: #715C1F),
+  '中黄': (canonical: #EDD729, compatible: #FFEA00),
+  '刈安色': (canonical: #E7D771, compatible: #F5E56B),
+  '黄檗色': (canonical: #D5CC56, compatible: #FEF263),
+  '海松色': (canonical: #716E4F, compatible: #726D40),
+  '鶸色': (canonical: #C0C14C, compatible: #D7CF3A),
+  '鶯色': (canonical: #6E7043, compatible: #928C36),
+  '抹茶色': (canonical: #BBBF85, compatible: #C5C56A),
+  '黄緑': (canonical: #B7C400, compatible: #B8D200),
+  '苔色': (canonical: #777F3F, compatible: #69821B),
+  '若草色': (canonical: #A7B717, compatible: #C3D825),
+  '萌黄': (canonical: #94AB29, compatible: #AACF53),
+  '草色': (canonical: #6F8045, compatible: #7B8D42),
+  '若葉色': (canonical: #A8C48B, compatible: #B9D08B),
+  '松葉色': (canonical: #688158, compatible: #839B5C),
+  '白緑': (canonical: #BDDEC4, compatible: #D6E9CA),
+  '緑': (canonical: #2EB76E, compatible: #3EB370),
+  '常磐色': (canonical: #1D7C50, compatible: #007B43),
+  '緑青色': (canonical: #56836A, compatible: #47885E),
+  '千歳緑': (canonical: #426854, compatible: #316745),
+  '深緑': (canonical: #005438, compatible: #00552E),
+  '萌葱色': (canonical: #12523C, compatible: #006E54),
+  '若竹色': (canonical: #39A57E, compatible: #68BE8D),
+  '青磁色': (canonical: #75AC96, compatible: #7EBEA5),
+  '青竹色': (canonical: #71AC9E, compatible: #7EBEAB),
+  '鉄色': (canonical: #26413D, compatible: #005243),
+  '青緑': (canonical: #009297, compatible: #00A497),
+  '錆浅葱': (canonical: #658D91, compatible: #5C9291),
+  '水浅葱': (canonical: #729A9F, compatible: #80ABA9),
+  '新橋色': (canonical: #5AACB8, compatible: #59B9C6),
+  '浅葱色': (canonical: #00889E, compatible: #00A3AF),
+  '白群': (canonical: #7AB7C1, compatible: #83CCD2),
+  '納戸色': (canonical: #006A7F, compatible: #008899),
+  '甕覗き': (canonical: #83B6C1, compatible: #A2D7DD),
+  '水色': (canonical: #9FD0DE, compatible: #BCE2E8),
+  '藍鼠': (canonical: #58707B, compatible: #6C848D),
+  '空色': (canonical: #89C3DD, compatible: #A0D8EF),
+  '青': (canonical: #006DBA, compatible: #0095D9),
+  '藍色': (canonical: #234B6A, compatible: #165E83),
+  '濃藍': (canonical: #1D3347, compatible: #0F2350),
+  '勿忘草色': (canonical: #8BB1D5, compatible: #89C3EB),
+  '露草色': (canonical: #027FC4, compatible: #38A1DB),
+  '縹色': (canonical: #2C6492, compatible: #2792C3),
+  '紺青': (canonical: #374864, compatible: #192F60),
+  '瑠璃色': (canonical: #1F519E, compatible: #1E50A2),
+  '瑠璃紺': (canonical: #28467E, compatible: #19448E),
+  '紺色': (canonical: #303B58, compatible: #223A70),
+  '杜若色': (canonical: #465CA3, compatible: #3E62AD),
+  '勝色': (canonical: #363B51, compatible: #4D4C61),
+  '群青色': (canonical: #3F4C9D, compatible: #4C6CB3),
+  '鉄紺': (canonical: #242536, compatible: #17184B),
+  '藤納戸': (canonical: #69679E, compatible: #706CAA),
+  '桔梗色': (canonical: #5144A6, compatible: #5654A2),
+  '紺藍': (canonical: #3C3077, compatible: #4A488E),
+  '藤色': (canonical: #9F9BCA, compatible: #BBBCDE),
+  '藤紫': (canonical: #968BCC, compatible: #A59ACA),
+  '青紫': (canonical: #7B46AB, compatible: #674598),
+  '菫色': (canonical: #744E9D, compatible: #7058A3),
+  '鳩羽色': (canonical: #665B76, compatible: #95859C),
+  'しょうぶ色': (canonical: #774D9B, compatible: #674196),
+  '江戸紫': (canonical: #63487C, compatible: #745399),
+  '紫': (canonical: #A85DAC, compatible: #884898),
+  '古代紫': (canonical: #78537B, compatible: #895B8A),
+  '茄子紺': (canonical: #473649, compatible: #824880),
+  '紫紺': (canonical: #402842, compatible: #460E44),
+  'あやめ色': (canonical: #C57AB4, compatible: #CC7EB1),
+  '牡丹色': (canonical: #C84896, compatible: #E7609E),
+  '赤紫': (canonical: #D85892, compatible: #EB6EA5),
+  '白': (canonical: #F1F1F1, compatible: #FFFFFF),
+  '胡粉色': (canonical: #EBE8E2, compatible: #FFFFFC),
+  '生成り色': (canonical: #EBE2D5, compatible: #FBFAF5),
+  '象牙色': (canonical: #DED5C0, compatible: #F8F4E6),
+  '銀鼠': (canonical: #A0A0A0, compatible: #AFAFB0),
+  '茶鼠': (canonical: #9D918B, compatible: #A99E93),
+  '鼠色': (canonical: #868686, compatible: #949495),
+  '利休鼠': (canonical: #727C75, compatible: #888E7E),
+  '鉛色': (canonical: #757A80, compatible: #7B7C7D),
+  '灰色': (canonical: #797979, compatible: #7D7D7D),
+  '煤竹色': (canonical: #5F5145, compatible: #6F514C),
+  '黒茶': (canonical: #3D2D2A, compatible: #583822),
+  '墨': (canonical: #313131, compatible: #595857),
+  '黒': (canonical: #262626, compatible: #2B2B2B),
+  '鉄黒': (canonical: #262626, compatible: #281A14),
+);
+$own: names.check-own($names, $own);
+@function color($name, $from: null) { @return names.pick($names, $own, $name, $from, $prefer); }
+@function source($name, $from: null) { @return names.source($names, $own, $name, $from, $prefer); }
+$鴇色: color('鴇色');
+$躑躅色: color('躑躅色');
+$桜色: color('桜色');
+$薔薇色: color('薔薇色');
+$韓紅花: color('韓紅花');
+$珊瑚色: color('珊瑚色');
+$紅梅色: color('紅梅色');
+$桃色: color('桃色');
+$紅色: color('紅色');
+$紅赤: color('紅赤');
+$臙脂: color('臙脂');
+$蘇芳: color('蘇芳');
+$茜色: color('茜色');
+$赤: color('赤');
+$朱色: color('朱色');
+$紅樺色: color('紅樺色');
+$紅緋: color('紅緋');
+$鉛丹色: color('鉛丹色');
+$紅海老茶: color('紅海老茶');
+$鳶色: color('鳶色');
+$小豆色: color('小豆色');
+$弁柄色: color('弁柄色');
+$海老茶: color('海老茶');
+$金赤: color('金赤');
+$赤茶: color('赤茶');
+$赤錆色: color('赤錆色');
+$黄丹: color('黄丹');
+$赤橙: color('赤橙');
+$柿色: color('柿色');
+$肉桂色: color('肉桂色');
+$樺色: color('樺色');
+$煉瓦色: color('煉瓦色');
+$錆色: color('錆色');
+$桧皮色: color('桧皮色');
+$栗色: color('栗色');
+$黄赤: color('黄赤');
+$代赭: color('代赭');
+$駱駝色: color('駱駝色');
+$黄茶: color('黄茶');
+$肌色: color('肌色');
+$橙色: color('橙色');
+$灰茶: color('灰茶');
+$茶色: color('茶色');
+$焦茶: color('焦茶');
+$柑子色: color('柑子色');
+$杏色: color('杏色');
+$蜜柑色: color('蜜柑色');
+$褐色: color('褐色');
+$土色: color('土色');
+$小麦色: color('小麦色');
+$琥珀色: color('琥珀色');
+$金茶: color('金茶');
+$卵色: color('卵色');
+$山吹色: color('山吹色');
+$黄土色: color('黄土色');
+$朽葉色: color('朽葉色');
+$向日葵色: color('向日葵色');
+$鬱金色: color('鬱金色');
+$砂色: color('砂色');
+$芥子色: color('芥子色');
+$黄色: color('黄色');
+$蒲公英色: color('蒲公英色');
+$鶯茶: color('鶯茶');
+$中黄: color('中黄');
+$刈安色: color('刈安色');
+$黄檗色: color('黄檗色');
+$海松色: color('海松色');
+$鶸色: color('鶸色');
+$鶯色: color('鶯色');
+$抹茶色: color('抹茶色');
+$黄緑: color('黄緑');
+$苔色: color('苔色');
+$若草色: color('若草色');
+$萌黄: color('萌黄');
+$草色: color('草色');
+$若葉色: color('若葉色');
+$松葉色: color('松葉色');
+$白緑: color('白緑');
+$緑: color('緑');
+$常磐色: color('常磐色');
+$緑青色: color('緑青色');
+$千歳緑: color('千歳緑');
+$深緑: color('深緑');
+$萌葱色: color('萌葱色');
+$若竹色: color('若竹色');
+$青磁色: color('青磁色');
+$青竹色: color('青竹色');
+$鉄色: color('鉄色');
+$青緑: color('青緑');
+$錆浅葱: color('錆浅葱');
+$水浅葱: color('水浅葱');
+$新橋色: color('新橋色');
+$浅葱色: color('浅葱色');
+$白群: color('白群');
+$納戸色: color('納戸色');
+$甕覗き: color('甕覗き');
+$水色: color('水色');
+$藍鼠: color('藍鼠');
+$空色: color('空色');
+$青: color('青');
+$藍色: color('藍色');
+$濃藍: color('濃藍');
+$勿忘草色: color('勿忘草色');
+$露草色: color('露草色');
+$縹色: color('縹色');
+$紺青: color('紺青');
+$瑠璃色: color('瑠璃色');
+$瑠璃紺: color('瑠璃紺');
+$紺色: color('紺色');
+$杜若色: color('杜若色');
+$勝色: color('勝色');
+$群青色: color('群青色');
+$鉄紺: color('鉄紺');
+$藤納戸: color('藤納戸');
+$桔梗色: color('桔梗色');
+$紺藍: color('紺藍');
+$藤色: color('藤色');
+$藤紫: color('藤紫');
+$青紫: color('青紫');
+$菫色: color('菫色');
+$鳩羽色: color('鳩羽色');
+$しょうぶ色: color('しょうぶ色');
+$江戸紫: color('江戸紫');
+$紫: color('紫');
+$古代紫: color('古代紫');
+$茄子紺: color('茄子紺');
+$紫紺: color('紫紺');
+$あやめ色: color('あやめ色');
+$牡丹色: color('牡丹色');
+$赤紫: color('赤紫');
+$白: color('白');
+$胡粉色: color('胡粉色');
+$生成り色: color('生成り色');
+$象牙色: color('象牙色');
+$銀鼠: color('銀鼠');
+$茶鼠: color('茶鼠');
+$鼠色: color('鼠色');
+$利休鼠: color('利休鼠');
+$鉛色: color('鉛色');
+$灰色: color('灰色');
+$煤竹色: color('煤竹色');
+$黒茶: color('黒茶');
+$墨: color('墨');
+$黒: color('黒');
+$鉄黒: color('鉄黒');

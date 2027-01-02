@@ -73,7 +73,7 @@ A style is a set of names and values. These are all the names.
 | SS-08 | Hover applies only where the pointer can hover |
 | SS-09 | Under `prefers-reduced-motion: reduce`, there is no travel and no transition time. Color and opacity still change |
 | SS-10 | The focus indicator is not changed |
-| SS-11 | A named color follows the series chosen, and falls back to canonical (see Named colors) |
+| SS-11 | A named color takes the site's own value, then the series chosen, then canonical (see Named colors) |
 
 ## Presets
 
@@ -94,9 +94,21 @@ The names of traditional colors are shared by a culture, but different sources g
 | `canonical` | Derived from the source that defines the name | Required. The source and the method of conversion are recorded |
 | `compatible` | The value the name is widely known by on the Web | Optional. Where it was collected is recorded |
 
-`$prefer` selects the series for a whole site, and `canonical` is the default. `color(name, series)` selects it for one name. Where a name has no compatible value, its canonical value is used, and `source(name, series)` tells which series was used. An unknown name or series stops the build.
+`$prefer` selects the series for a whole site, and `canonical` is the default. Where a name has no compatible value, its canonical value is used.
 
-For Japanese color names, the canonical source is JIS Z 8102, which gives Munsell values rather than sRGB. Canonical values are therefore conversions, not values stated by JIS. No Japanese color values are included yet: the right to publish the table has not been confirmed.
+A site makes its own set with `$own`, which lies over the shared names:
+
+```scss
+// colors.scss of the site
+@forward 'css-core/scss/colors/ja' with (
+  $prefer: compatible,
+  $own: ('藍色': canonical, '桜色': #fbe4e6, '暖簾の藍': #14536b)
+);
+```
+
+An entry of `$own` chooses a series for one name, gives a name the site's own value, or adds a name. `$藍色` and `color('藍色')` both follow the site's set; an added name is read with `color()`. The shared values are not changed: `color(name, series)` passes over `$own`. `source(name)` tells whether the value is `own`, `compatible` or `canonical`. An unknown name or series, or a value that is not a color, stops the build.
+
+For Japanese color names, the canonical source is JIS Z 8102, which gives Munsell values rather than sRGB. Canonical values are therefore conversions, not values stated by JIS. `scss/colors/ja` supplies 145 names in both series. Its sources, its method and its uncertain values are in [`scss/colors/ja.md`](../scss/colors/ja.md).
 
 ## Print (concept only)
 

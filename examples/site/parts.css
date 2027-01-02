@@ -58,11 +58,14 @@ h1 {
   line-height: 1.5;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+.welcome p {
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: 2s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.25, 1);
+}
+@media (prefers-reduced-motion: reduce) {
   .welcome p {
-    transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
-    transition-duration: 2s;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.25, 1);
+    transition-property: none;
   }
 }
 @starting-style {
@@ -109,11 +112,12 @@ button {
   padding: 0.5em 1.5em;
   font-size: 1rem;
   font-weight: 700;
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: 0.15s;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: reduce) {
   button {
-    transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
-    transition-duration: 0.15s;
+    transition-property: none;
   }
 }
 @media (hover: hover) {
@@ -121,10 +125,12 @@ button {
     background-color: #0c3a4c;
   }
 }
+button:where(:not(:disabled, [aria-disabled=true])):active {
+  transition-duration: 0.1s;
+}
 @media (prefers-reduced-motion: no-preference) {
   button:where(:not(:disabled, [aria-disabled=true])):active {
     transform: perspective(500px) translateZ(-60px);
-    transition-duration: 0.1s;
   }
 }
 button:is(:disabled, [aria-disabled=true]) {
@@ -134,6 +140,10 @@ button:is(:disabled, [aria-disabled=true]) {
 }
 button {
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
 }
 
 button.plain {
@@ -147,11 +157,12 @@ button.plain {
   padding: 0.5em 1.5em;
   font-size: 1rem;
   font-weight: 700;
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: 0.15s;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: reduce) {
   button.plain {
-    transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
-    transition-duration: 0.15s;
+    transition-property: none;
   }
 }
 @media (hover: hover) {
@@ -159,10 +170,12 @@ button.plain {
     background-color: #dfe9ed;
   }
 }
+button.plain:where(:not(:disabled, [aria-disabled=true])):active {
+  transition-duration: 0.1s;
+}
 @media (prefers-reduced-motion: no-preference) {
   button.plain:where(:not(:disabled, [aria-disabled=true])):active {
     transform: perspective(500px) translateZ(-60px);
-    transition-duration: 0.1s;
   }
 }
 button.plain:is(:disabled, [aria-disabled=true]) {

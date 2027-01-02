@@ -8,7 +8,7 @@
 |---|---|---|
 | `munsell` | JISが示すマンセル値 | JIS Z 8102:2001。規格の本文ではなく、公開された一覧から取り、もう1つの一覧と全件を照合した：[一覧（CC0）](https://github.com/carrabre/traditional-japanese-colors-jis-cc0)、[照合した一覧](https://colors.japanesewithanime.com/japanese-colors/jis-colors) |
 | `canonical` | `munsell`をsRGBに換算した値 | `tools/munsell.py`。マンセル表色系の測色データ（[colour-science](https://www.colour-science.org/)）でC光源のxyYにし、BradfordでD65に合わせてsRGBにする |
-| `compatible` | その名前でWebに広まっている値 | [原色大辞典「日本の伝統色」](https://www.colordic.org/w)。同じ値を持つ[wanoiro-react](https://github.com/tris5572/wanoiro-react)と[なでしこ3用の色定数（CC0）](https://github.com/snowdrops89/nako3_plugin_TraditionalColor)から集め、一部を原色大辞典と照合した |
+| `compatible` | その名前でWebに広まっている値 | [原色大辞典「日本の伝統色」](https://www.colordic.org/w)。同じ値を持つ[wanoiro-react](https://github.com/tris5572/wanoiro-react)と[なでしこ3用の色定数（CC0）](https://github.com/snowdrops89/nako3_plugin_TraditionalColor)から集め、原色大辞典と全件を照合した |
 | `compatible_name` | 出典での名前が違うときの名前 | 同上 |
 
 ## 注意が要る値

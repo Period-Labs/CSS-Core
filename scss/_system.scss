@@ -5,16 +5,37 @@
 @use 'config';
 @use 'contract';
 
+// null takes a value, or a whole group, away.
 @function -given($m) {
-  @each $k, $v in $m { @if $v == null { $m: map.remove($m, $k); } }
+  @each $k, $v in $m {
+    @if $v == null { $m: map.remove($m, $k); }
+    @else if meta.type-of($v) == map { $m: map.set($m, $k, -given($v)); }
+  }
   @return $m;
+}
+// What the site decides once. There is no value to fall back on.
+@function -site($name) {
+  $v: map.get(meta.module-variables('config'), $name);
+  @if $v == null { @error 'CSS Core: this needs $#{$name}, which the site has not given.'; }
+  $fits: meta.type-of($v) == number and $v > 0 * $v;
+  @if $name == ratio { $fits: $fits and math.is-unitless($v); }
+  @else { $fits: contract.reference($v) or ($fits and contract.is-length($v)); }
+  @if not $fits { @error 'CSS Core: $#{$name} cannot be #{meta.inspect($v)}.'; }
+  @return $v;
+}
+@function -times($v, $n) { // a number of steps of a length, or of a function that gives one
+  @if contract.reference($v) { @return calc(#{$v} * #{$n}); }
+  @return $v * $n;
 }
 
 // Which colors go together. Name it once, and use the name.
 @function coloring($fill: null, $text: null, $line: null) { @return -given((fill: $fill, text: $text, line: $line)); }
 
 // The size of text, in steps of $ratio.
-@function step($n) { @return config.$text-size * math.pow(config.$ratio, $n); }
+@function step($n) {
+  @if $n == 0 { @return -site(text-size); }
+  @return -times(-site(text-size), math.pow(-site(ratio), $n));
+}
 
 @function text($family: null, $step: null, $weight: null, $leading: null, $tracking: null) {
   $size: null;
@@ -26,19 +47,20 @@
 @function style($parts...) {
   $style: ();
   @each $part in $parts { $style: map.deep-merge($style, contract.check($part)); }
-  @if map.get($style, coloring, fill) != null and map.get($style, coloring, text) == null {
-    @warn 'CSS Core: a fill without a text color. Say which text is read on it.';
-  }
   @return $style;
 }
 
 @function -space($v) {
   $out: ();
   @each $x in $v {
-    @if meta.type-of($x) == number and math.is-unitless($x) and $x != 0 { $x: $x * config.$unit; }
+    @if meta.type-of($x) == number and math.is-unitless($x) and $x != 0 { $x: -times(-site(unit), $x); }
     $out: list.append($out, $x, space);
   }
   @return $out;
+}
+@function -tracking($v) {
+  @if contract.reference($v) { @return calc(#{$v} / 1000 * 1em); }
+  @return math.div($v, 1000) * 1em;
 }
 
 @mixin -looks($m) {
@@ -55,11 +77,34 @@
   font-size: map.get($m, text, size);
   font-weight: map.get($m, text, weight);
   line-height: map.get($m, text, leading);
-  @if map.get($m, text, tracking) != null { letter-spacing: math.div(map.get($m, text, tracking), 1000) * 1em; }
+  @if map.get($m, text, tracking) != null { letter-spacing: -tracking(map.get($m, text, tracking)); }
   box-shadow: map.get($m, effect, shadow);
   background-image: map.get($m, effect, surface);
 }
 
+// Time covers these, and whatever else a state of the element writes.
+$-timed: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+$-more: (
+  shape: (line: border-width, radius: border-radius, ratio: aspect-ratio),
+  space: (outside: margin, inside: padding),
+  text: (size: font-size, weight: font-weight, leading: line-height, tracking: letter-spacing),
+);
+@function -timed($m) {
+  $list: $-timed;
+  @each $state in (hover, press, disabled, enter) {
+    @each $group, $names in $-more {
+      @each $name, $property in $names {
+        @if map.get($m, $state, $group, $name) != null and not list.index($list, $property) { $list: list.append($list, $property, comma); }
+      }
+    }
+  }
+  @return $list;
+}
+@function -has-time($m) {
+  @if map.get($m, time) { @return true; }
+  @each $state in (hover, press, disabled) { @if map.get($m, $state, time) { @return true; } }
+  @return false;
+}
 @mixin -time($m) {
   transition-duration: map.get($m, duration);
   transition-timing-function: map.get($m, curve);
@@ -75,25 +120,27 @@
   }
 }
 
-// Opacity may carry a state, so it stays when motion is reduced. Travel and time do not.
+// Opacity may carry a state, so it stays when motion is reduced. Travel does not.
 @mixin -state($m) {
   @include -looks($m);
+  @include -time(map.get($m, time) or ());
   $motion: map.get($m, motion) or ();
   opacity: map.get($motion, opacity);
-  @media (prefers-reduced-motion: no-preference) {
-    @include -travel($motion);
-    @include -time(map.get($m, time) or ());
-  }
+  @media (prefers-reduced-motion: no-preference) { @include -travel($motion); }
 }
 
 @mixin apply($parts...) {
-  $m: style($parts...);
+  $m: -given(style($parts...));
+  @if map.get($m, coloring, fill) != null and map.get($m, coloring, text) == null {
+    @warn 'CSS Core: a fill without a text color. Say which text is read on it.';
+  }
+  @if map.has-key($m, enter) and not map.get($m, time) { @warn 'CSS Core: "enter" without "time". The element will be there at once.'; }
   @include -looks($m);
-  @if map.has-key($m, time) {
-    @media (prefers-reduced-motion: no-preference) {
-      transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
-      @include -time(map.get($m, time));
-    }
+  @if -has-time($m) {
+    transition-property: -timed($m);
+    @include -time(map.get($m, time) or ());
+    // Also stops a delay or a duration written elsewhere for this element.
+    @media (prefers-reduced-motion: reduce) { transition-property: none; }
   }
   @if map.has-key($m, enter) { @starting-style { @include -state(map.get($m, enter)); } }
   $enabled: ':where(:not(:disabled, [aria-disabled="true"]))';

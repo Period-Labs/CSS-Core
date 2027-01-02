@@ -48,3 +48,13 @@ jobs:
           node conformance/run.mjs --brand examples/base.css,examples/brand-ink.css --scope 'class="ink"' --reason caution
         env:
           BROWSER: ${{ matrix.browser }}
+  colors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install colour-science==0.4.7
+      - name: The canonical values are what the Munsell values convert to
+        run: python3 tools/munsell.py scss/colors/ja.csv

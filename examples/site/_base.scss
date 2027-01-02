@@ -2,7 +2,7 @@
 @use 'sass:map';
 @use 'tones/refined' as tone;
 @use 'colors' as 色名;
-@forward '../../scss' with ($unit: 1em, $ratio: tone.$ratio);
+@forward '../../scss' with ($unit: 1em, $text-size: 1rem, $ratio: tone.$ratio);
 @use '../../scss' as core;
 
 // 色

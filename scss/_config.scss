@@ -1,4 +1,5 @@
-// What a site decides once, with `@forward 'css-core' with (...)`.
-$unit: 1rem !default;       // one step of space
-$text-size: 1rem !default;  // text of step 0
-$ratio: 1.25 !default;      // one step of text
+// What a site decides once, with `@forward 'css-core/scss' with (...)`. CSS Core has no value of its own for these:
+// a part that needs one the site has not given stops the build.
+$unit: null !default;       // one step of space, a length
+$text-size: null !default;  // text of step 0, a length
+$ratio: null !default;      // one step of text, a number

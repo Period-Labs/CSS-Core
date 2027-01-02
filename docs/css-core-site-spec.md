@@ -22,11 +22,11 @@ Contract version: `css-core/0.3` (draft)
 
 ## Purpose
 
-A site writes its rules once, and its parts only call them by name. CSS Core supplies the system, the names that may be written, and definitions everyone shares. It does not supply the look.
+A site writes its rules once, and its parts only call them by name. CSS Core supplies the system and the names that may be written, and with them a library of shared definitions. It does not supply the look.
 
 | Layer | Holds | Owner |
 |---|---|---|
-| CSS Core | The system, the contract, the presets, the tools | CSS Core |
+| CSS Core | The system and the contract; beside them, the library | CSS Core |
 | base | Key color, unit of space, type, buttons, and the tone it uses | The site |
 | parts | Selectors, and names from base | The site |
 
@@ -44,50 +44,75 @@ button { @include base.apply(base.$button); }
 
 ## Contract
 
-A style is a set of names and values. These are all the names.
+A style is a set of names and values. These are all the names. Each stands for the CSS property beside it.
 
-| Name | Values |
-|---|---|
-| `coloring` | `fill`, `text`, `line` |
-| `text` | `family`, `size`, `weight`, `leading`, `tracking` (thousandths of an em) |
-| `shape` | `radius`, `ratio`, `line` (thickness) |
-| `align` | `start`, `center`, `end` |
-| `space` | `outside`, `inside`, one to four values each. A number without a unit counts steps of `$unit` |
-| `effect` | `shadow`, `surface` |
-| `time` | `duration`, `curve`, `delay` |
-| `hover`, `press`, `disabled` | Any of the above, and `motion` |
-| `enter` | The look and the `motion` an element appears from. Its time is the element's `time` |
-| `motion` (in a state only) | `x`, `y`, `z`, `perspective`, `rotate`, `opacity` |
+| Name | Type | CSS |
+|---|---|---|
+| `coloring.fill` | color | `background-color` |
+| `coloring.text` | color | `color` |
+| `coloring.line` | color | `border-color` |
+| `text.family` | any | `font-family` |
+| `text.size` | size | `font-size` |
+| `text.weight` | 1 to 1000, `normal`, `bold` | `font-weight` |
+| `text.leading` | number, 0 or more | `line-height` |
+| `text.tracking` | number | `letter-spacing`, in thousandths of an em |
+| `shape.radius` | size | `border-radius` |
+| `shape.ratio` | number above 0 | `aspect-ratio` |
+| `shape.line` | thickness | `border-width`, and `border-style: solid` |
+| `align` | `start`, `center`, `end` | `text-align` |
+| `space.outside` | 1 to 4 of: length, %, steps, `auto`. May be negative | `margin` |
+| `space.inside` | 1 to 4 of: length, %, steps. 0 or more | `padding` |
+| `effect.shadow` | any | `box-shadow` |
+| `effect.surface` | any | `background-image` |
+| `time.duration` | time, 0 or more | `transition-duration` |
+| `time.curve` | `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out` | `transition-timing-function` |
+| `time.delay` | time | `transition-delay` |
+| `motion.x`, `motion.y` | length or %. May be negative | `translate`. The two are one movement: where a state gives one, the other is 0 |
+| `motion.z` | length. May be negative | `transform: perspective() translateZ()` |
+| `motion.perspective` | thickness | The distance `z` is seen from. `z` without it stops the build |
+| `motion.rotate` | angle | `rotate` |
+| `motion.opacity` | 0 to 1 | `opacity` |
+
+- A **color** is a CSS color or `currentColor`. A **size** is a length or %, 0 or more. A **thickness** is a length, 0 or more. A length is 0 or a number with a CSS length unit. A **step** is a number without a unit, and counts `$unit`.
+- Every type also takes a CSS function, such as `var()`, `calc()` or `cubic-bezier()`. It is not examined. In `text.tracking` its result is still counted in thousandths of an em.
+- Words are written without quotes. CSS values that are not listed, such as `inherit` or a system color, stop the build.
+- **States**: `hover`, `press` and `disabled` take every name above. `enter` is the look an element appears from, and takes every name except `time`; its time is the element's. `motion` is written only in a state.
+- `null` takes a value or a group away when styles are combined.
 
 `coloring` is a set of colors that go together: what is filled, what is read on it, and the line around it. It is not one color.
 
+### Requirements
+
 | ID | Requirement |
 |---|---|
-| SS-01 | What a site does not write is not emitted |
+| SS-01 | Only the properties of the table, and `transition-property` where time is written, are emitted, and only for what the site writes |
 | SS-02 | A name outside the contract stops the build, and the message gives the names that may be used |
-| SS-03 | A value of the wrong type stops the build. `var()`, `calc()` and other functions are passed to CSS unexamined |
-| SS-04 | `$unit`, `$text-size` and `$ratio` are decided once per site. Text of step *n* is `$text-size` × `$ratio`ⁿ |
-| SS-05 | Styles combine value by value. A later one wins. `coloring()` may omit any color; a style with a fill and no text color gives a warning |
-| SS-06 | A preset has the value its name states |
+| SS-03 | A value that is not of its type stops the build |
+| SS-04 | `$unit` (length), `$text-size` (length) and `$ratio` (number above 0) are decided once per site. Text of step *n* is `$text-size` × `$ratio`ⁿ. CSS Core has no value of its own for them: a style that needs one the site has not given stops the build |
+| SS-05 | Styles combine value by value. A later one wins. An applied style with a fill and no text color gives a warning, and so does `enter` without `time`. States are not examined for this |
+| SS-06 | Where states overlap, `disabled` is stronger than `press`, and `press` than `hover`, property by property |
 | SS-07 | A disabled element (`:disabled` or `aria-disabled="true"`) does not respond to hover or press |
 | SS-08 | Hover applies only where the pointer can hover |
-| SS-09 | Under `prefers-reduced-motion: reduce`, there is no travel and no transition time. Color and opacity still change |
-| SS-10 | The focus indicator is not changed |
+| SS-09 | Time covers color, line color, shadow, opacity and motion, and every other property a state of the element writes. It replaces a transition written elsewhere for the element, where the cascade puts that one below |
+| SS-10 | Under `prefers-reduced-motion: reduce`, `motion` does not move or turn the element, and an element with time has no transition at all, including a delay written elsewhere. Color, shape, space and opacity still change, at once |
 | SS-11 | A named color takes the site's own value, then the series chosen, then canonical (see Named colors) |
+| SS-12 | The focus indicator is not changed |
 
-## Presets
+### Sass interface
 
-A value may be a preset only if changing it would make its name false. A full-HD screen of 1900px is not full HD. A key color of another hue is still the key color, so it belongs to base.
+| Name | Result |
+|---|---|
+| `apply(styles...)` | A mixin. Combines the styles and emits them for the selector it stands in |
+| `style(styles...)` | One style, combined and examined |
+| `coloring($fill, $text, $line)` | The value of `coloring`. Any may be left out |
+| `text($family, $step, $weight, $leading, $tracking)` | The value of `text`, with the size given as a step |
+| `step($n)` | The size of text of step *n* |
 
-Shapes: `$racetrack`, `$circle`, `$square`. Proportions, width over height: `$aspect-sd`, `$aspect-hd`, `$aspect-scope` (12:5), `$aspect-photo`, `$aspect-silver` (√2), `$aspect-golden`. Screen widths: `$screen-vga`, `$screen-hd`, `$screen-full-hd`, `$screen-wqhd`, `$screen-uhd-4k`, `$screen-dci-4k`.
-
-## Tools
-
-Tools hold no look of their own and ask for what they need: `below`, `above` and `between` (a width; the lower end is included, the upper is not), `center-block`, `center-inside`, `wrapped-image`, `marker`, `edged-text`.
+The output stands in no cascade layer, so it is stronger than every layer. A site that uses layers, such as Tailwind CSS `utilities`, writes its parts inside one: `@layer components { button { @include base.apply(base.$button); } }`.
 
 ## Named colors
 
-The names of traditional colors are shared by a culture, but different sources give one name different values. They therefore do not meet the preset criterion, and have their own.
+The names of traditional colors are shared by a culture, but different sources give one name different values.
 
 | Series | Value | Requirement |
 |---|---|---|
@@ -108,7 +133,19 @@ A site makes its own set with `$own`, which lies over the shared names:
 
 An entry of `$own` chooses a series for one name, gives a name the site's own value, or adds a name. `$藍色` and `color('藍色')` both follow the site's set; an added name is read with `color()`. The shared values are not changed: `color(name, series)` passes over `$own`. `source(name)` tells whether the value is `own`, `compatible` or `canonical`. An unknown name or series, or a value that is not a color, stops the build.
 
-For Japanese color names, the canonical source is JIS Z 8102, which gives Munsell values rather than sRGB. Canonical values are therefore conversions, not values stated by JIS. `scss/colors/ja` supplies 145 names in both series. Its sources, its method and its uncertain values are in [`scss/colors/ja.md`](../scss/colors/ja.md).
+## Library
+
+The repository also supplies values and tools. They are outside the contract: an implementation conforms without them, and a site may use its own instead.
+
+They are kept apart because Core Standard asks that a contract decide no value (CS-04), that a name stay true when its value changes (CS-02), and that what no two parties would dispute be a tool (CS-08). A preset fails CS-02 by design: it names a value.
+
+**Presets.** A value may be a preset only if it is defined outside CSS Core, so that changing it would make its name false. A full-HD screen of 1900px is not full HD. A key color of another hue is still the key color, so it belongs to base. No preset is a judgment of CSS Core.
+
+Shapes: `$racetrack`, `$circle`, `$square`. Proportions, width over height: `$aspect-sd`, `$aspect-hd`, `$aspect-scope` (12:5), `$aspect-photo`, `$aspect-silver` (√2), `$aspect-golden`. Screen widths: `$screen-vga`, `$screen-hd`, `$screen-full-hd`, `$screen-wqhd`, `$screen-uhd-4k`, `$screen-dci-4k`.
+
+**Japanese color names.** `scss/colors/ja` supplies 145 names in both series. The canonical source is JIS Z 8102, which gives Munsell values rather than sRGB. Canonical values are therefore conversions, not values stated by JIS. Sources, method and uncertain values are in [`scss/colors/ja.md`](../scss/colors/ja.md).
+
+**Tools.** They hold no look of their own and ask for what they need: `below`, `above` and `between` (a width; the lower end is included, the upper is not), `center-block`, `center-inside`, `wrapped-image`, `marker`, `edged-text`.
 
 ## Print (concept only)
 
@@ -116,13 +153,15 @@ Nothing here is implemented. A site would give a color in two forms, for screen 
 
 ## Limits
 
-- One element has one time. `time` replaces a transition written elsewhere for the same element.
+- One element has one time.
+- A property CSS cannot blend, such as `text-align` or an image, changes at once.
+- A disabled element's own opacity is not part of its entrance.
 - `press` is for elements that can be pressed. CSS Core does not check this.
 - CSS Core does not judge contrast, or whether a tone suits its purpose.
 - Browsers without `@starting-style` show the element at once, without an entrance.
 
-The roles and reasons declared in HTML ([css-core/0.2](css-core-spec.md)) remain available and are optional. The site system does not need them.
+The roles and reasons declared in HTML ([css-core/0.2](css-core-spec.md)) remain available and are optional. The site system does not need them. The two are separate contracts: conformance to `css-core/0.3` does not include `css-core/0.2`, nor the reverse.
 
 ## Conformance
 
-`conformance/site.mjs` examines SS-01 to SS-11. `SCSS=folder` examines another Sass implementation in place of `scss/`. An implementation conforms to `css-core/0.3` when every check passes.
+`conformance/site.mjs` examines SS-01 to SS-12. `SCSS=folder` examines another Sass implementation in place of `scss/`. It offers the interface above from the folder, and the functions of `scss/colors/_names.scss` from `colors/names`. An implementation conforms to `css-core/0.3` when every check passes. The library is examined as well where it is supplied.

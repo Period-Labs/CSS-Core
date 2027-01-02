@@ -14,11 +14,11 @@ canonical_updated_at: 2027-01-02
 
 ## Purpose（目的）
 
-サイトは決まりを一度だけ書き、部品はその名前を呼ぶだけにします。CSS Coreが渡すのは、仕組み、書いてよい名前、誰にとっても同じ定義です。見た目は渡しません。
+サイトは決まりを一度だけ書き、部品はその名前を呼ぶだけにします。CSS Coreが渡すのは、仕組みと、書いてよい名前です。あわせて、誰にとっても同じ定義をライブラリとして用意します。見た目は渡しません。
 
 | 層 | 持つもの | 持ち主 |
 |---|---|---|
-| CSS Core | 仕組み、契約、プリセット、道具 | CSS Core |
+| CSS Core | 仕組みと契約。それに添えるライブラリ | CSS Core |
 | base | キーカラー、余白の基準、文字、ボタン、使うトーン | サイト |
 | parts | セレクターと、baseの名前 | サイト |
 
@@ -36,50 +36,75 @@ button { @include base.apply(base.$button); }
 
 ## Contract（契約）
 
-スタイルは、名前と値の組です。使える名前は次がすべてです。
+スタイルは、名前と値の組です。使える名前は次がすべてです。それぞれ、右のCSSプロパティに当たります。
 
-| 名前 | 値 |
-|---|---|
-| `coloring` | `fill`、`text`、`line` |
-| `text` | `family`、`size`、`weight`、`leading`、`tracking`（1000分の1em単位） |
-| `shape` | `radius`、`ratio`、`line`（線の太さ） |
-| `align` | `start`、`center`、`end` |
-| `space` | `outside`、`inside`。それぞれ1〜4個の値。単位のない数は`$unit`の何倍かを表す |
-| `effect` | `shadow`、`surface` |
-| `time` | `duration`、`curve`、`delay` |
-| `hover`、`press`、`disabled` | 上のすべてと`motion` |
-| `enter` | 要素がどの見た目、どの`motion`から現れるか。かかる時間は要素の`time` |
-| `motion`（状態の中だけ） | `x`、`y`、`z`、`perspective`、`rotate`、`opacity` |
+| 名前 | 型 | CSS |
+|---|---|---|
+| `coloring.fill` | 色 | `background-color` |
+| `coloring.text` | 色 | `color` |
+| `coloring.line` | 色 | `border-color` |
+| `text.family` | 任意 | `font-family` |
+| `text.size` | 大きさ | `font-size` |
+| `text.weight` | 1〜1000、`normal`、`bold` | `font-weight` |
+| `text.leading` | 0以上の数 | `line-height` |
+| `text.tracking` | 数 | `letter-spacing`（1000分の1em単位） |
+| `shape.radius` | 大きさ | `border-radius` |
+| `shape.ratio` | 0より大きい数 | `aspect-ratio` |
+| `shape.line` | 太さ | `border-width`と`border-style: solid` |
+| `align` | `start`、`center`、`end` | `text-align` |
+| `space.outside` | 長さ、%、段、`auto`を1〜4個。負も可 | `margin` |
+| `space.inside` | 長さ、%、段を1〜4個。0以上 | `padding` |
+| `effect.shadow` | 任意 | `box-shadow` |
+| `effect.surface` | 任意 | `background-image` |
+| `time.duration` | 0以上の時間 | `transition-duration` |
+| `time.curve` | `linear`、`ease`、`ease-in`、`ease-out`、`ease-in-out` | `transition-timing-function` |
+| `time.delay` | 時間 | `transition-delay` |
+| `motion.x`、`motion.y` | 長さか%。負も可 | `translate`。2つで1つの移動とし、状態が片方だけを書けば、もう片方は0 |
+| `motion.z` | 長さ。負も可 | `transform: perspective() translateZ()` |
+| `motion.perspective` | 太さ | `z`を見る距離。これのない`z`はビルドを止める |
+| `motion.rotate` | 角度 | `rotate` |
+| `motion.opacity` | 0〜1 | `opacity` |
+
+- **色**はCSSの色か`currentColor`。**大きさ**は0以上の長さか%。**太さ**は0以上の長さ。長さは、0か、CSSの長さの単位が付いた数。**段**は単位のない数で、`$unit`の何倍かを表す。
+- どの型にも、`var()`、`calc()`、`cubic-bezier()`などのCSSの関数を書ける。中身は調べない。`text.tracking`では、関数の結果も1000分の1em単位で数える。
+- 語は引用符なしで書く。`inherit`やシステム色など、表にないCSSの値はビルドを止める。
+- **状態**：`hover`、`press`、`disabled`には上のすべての名前を書ける。`enter`は要素がどの見た目から現れるかで、`time`以外のすべてを書ける。かかる時間は要素の`time`。`motion`は状態の中だけに書く。
+- スタイルを合成するとき、`null`は値やまとまりを取り消す。
 
 `coloring`は一緒に使う色の組です。塗る色、その上で読ませる色、囲む線の色を指します。1つの色のことではありません。
 
+### 要件
+
 | ID | 要件 |
 |---|---|
-| SS-01 | サイトが書いていないものは出力しない |
+| SS-01 | 出力するのは、表のプロパティと、時間を書いたときの`transition-property`だけ。それも、サイトが書いたものに限る |
 | SS-02 | 契約にない名前はビルドを止め、使える名前をメッセージで示す |
-| SS-03 | 型の違う値はビルドを止める。`var()`、`calc()`などの関数は調べずにCSSへ渡す |
-| SS-04 | `$unit`、`$text-size`、`$ratio`はサイトごとに一度だけ決める。段階*n*の文字は`$text-size` × `$ratio`ⁿ |
-| SS-05 | スタイルは値ごとに合成し、後のものが勝つ。`coloring()`はどの色も省ける。塗りがあって文字色がないスタイルには警告を出す |
-| SS-06 | プリセットは、名前が示すとおりの値を持つ |
+| SS-03 | 型に合わない値はビルドを止める |
+| SS-04 | `$unit`（長さ）、`$text-size`（長さ）、`$ratio`（0より大きい数）はサイトごとに一度だけ決める。段階*n*の文字は`$text-size` × `$ratio`ⁿ。CSS Coreは自分の値を持たず、サイトが与えていない値が必要になればビルドを止める |
+| SS-05 | スタイルは値ごとに合成し、後のものが勝つ。塗りがあって文字色がないスタイルを適用したときと、`time`のない`enter`には警告を出す。状態の中は、この点では調べない |
+| SS-06 | 状態が重なったら、プロパティごとに、`disabled`が`press`より、`press`が`hover`より強い |
 | SS-07 | 無効な要素（`:disabled`または`aria-disabled="true"`）は、ホバーにも押下にも反応しない |
 | SS-08 | ホバーは、ポインターがホバーできる環境だけで効く |
-| SS-09 | `prefers-reduced-motion: reduce`では、移動も遷移時間もない。色と不透明度は変わる |
-| SS-10 | フォーカス表示を変えない |
+| SS-09 | 時間は、色、線の色、影、不透明度、動きと、その要素の状態が書くほかのすべてのプロパティに及ぶ。その要素に別の場所で書いたtransitionは、カスケードでこちらより弱ければ置き換える |
+| SS-10 | `prefers-reduced-motion: reduce`では、`motion`は要素を移動も回転もさせない。時間を持つ要素は、別の場所に書いた遅延も含めて、遷移を一切しない。色、形、余白、不透明度は、すぐに変わる |
 | SS-11 | 色名は、サイト自身の値、選んだ系列、canonicalの順に探して決める（「色名」を参照） |
+| SS-12 | フォーカス表示を変えない |
 
-## Presets（プリセット）
+### Sassの呼び出し口
 
-プリセットにできるのは、値を変えると名前が嘘になるものだけです。幅1900pxのフルHDは、フルHDではありません。キーカラーは色相を変えてもキーカラーなので、baseに置きます。
+| 名前 | 結果 |
+|---|---|
+| `apply(スタイル...)` | ミックスイン。スタイルを合成し、書いた場所のセレクターに出力する |
+| `style(スタイル...)` | 合成して検査した1つのスタイル |
+| `coloring($fill, $text, $line)` | `coloring`の値。どれも省ける |
+| `text($family, $step, $weight, $leading, $tracking)` | `text`の値。大きさは段階で指定する |
+| `step($n)` | 段階*n*の文字の大きさ |
 
-形は`$racetrack`、`$circle`、`$square`。縦横比（幅÷高さ）は`$aspect-sd`、`$aspect-hd`、`$aspect-scope`（12:5）、`$aspect-photo`、`$aspect-silver`（√2）、`$aspect-golden`。画面幅は`$screen-vga`、`$screen-hd`、`$screen-full-hd`、`$screen-wqhd`、`$screen-uhd-4k`、`$screen-dci-4k`です。
-
-## Tools（道具）
-
-道具は自分の見た目を持たず、必要な値は使う側から受け取ります。`below`、`above`、`between`（幅で分ける。下限は含み、上限は含まない）、`center-block`、`center-inside`、`wrapped-image`、`marker`、`edged-text`があります。
+出力はどのカスケードレイヤーにも入らないので、すべてのレイヤーより強くなります。Tailwind CSSの`utilities`のようにレイヤーを使うサイトでは、部品をレイヤーの中に書きます：`@layer components { button { @include base.apply(base.$button); } }`
 
 ## Named colors（色名）
 
-伝統色の名前は文化として共有されていますが、同じ名前でも出典によって値が違います。プリセットの基準は満たさないので、別の基準を設けます。
+伝統色の名前は文化として共有されていますが、同じ名前でも出典によって値が違います。
 
 | 系列 | 値 | 要件 |
 |---|---|---|
@@ -100,7 +125,19 @@ button { @include base.apply(base.$button); }
 
 `$own`では、名前ごとに系列を選ぶ、サイト独自の値を与える、名前を足す、の3つができます。`$藍色`も`color('藍色')`もサイトのセットに従い、足した名前は`color()`で読みます。共通の値は変わりません。`color(名前, 系列)`は`$own`を通らないからです。`source(名前)`で、値が`own`、`compatible`、`canonical`のどれかがわかります。知らない名前や系列、色でない値はビルドを止めます。
 
-和名では、canonicalの出典をJIS Z 8102とします。JISが示すのはsRGBではなくマンセル値なので、canonicalの値は換算値であり、JISが示した値ではありません。`scss/colors/ja`に145色を両方の系列で入れています。出典、換算方法、不確かな値は[`scss/colors/ja.md`](../../scss/colors/ja.md)にあります。
+## Library（ライブラリ）
+
+このリポジトリは、値と道具も用意しています。これらは契約の外にあります。なくても実装は適合し、サイトは自分のものを使ってもかまいません。
+
+分けたのは、Core Standardの規則があるからです。契約は値を決めないこと（CS-04）、値を変えても名前が真のままであること（CS-02）、食い違いようがないものは道具とすること（CS-08）を求めています。プリセットは値に付けた名前なので、もともとCS-02を満たしません。
+
+**プリセット**：プリセットにできるのは、CSS Coreの外で定義されていて、値を変えると名前が嘘になるものだけです。幅1900pxのフルHDは、フルHDではありません。キーカラーは色相を変えてもキーカラーなので、baseに置きます。CSS Coreが自分の判断で決めた値はありません。
+
+形は`$racetrack`、`$circle`、`$square`。縦横比（幅÷高さ）は`$aspect-sd`、`$aspect-hd`、`$aspect-scope`（12:5）、`$aspect-photo`、`$aspect-silver`（√2）、`$aspect-golden`。画面幅は`$screen-vga`、`$screen-hd`、`$screen-full-hd`、`$screen-wqhd`、`$screen-uhd-4k`、`$screen-dci-4k`です。
+
+**和名**：`scss/colors/ja`に145色を両方の系列で入れています。canonicalの出典はJIS Z 8102です。JISが示すのはsRGBではなくマンセル値なので、canonicalの値は換算値であり、JISが示した値ではありません。出典、換算方法、不確かな値は[`scss/colors/ja.md`](../../scss/colors/ja.md)にあります。
+
+**道具**：自分の見た目を持たず、必要な値は使う側から受け取ります。`below`、`above`、`between`（幅で分ける。下限は含み、上限は含まない）、`center-block`、`center-inside`、`wrapped-image`、`marker`、`edged-text`があります。
 
 ## Print（印刷、構想のみ）
 
@@ -108,13 +145,15 @@ button { @include base.apply(base.$button); }
 
 ## Limits（限界）
 
-- 1つの要素が持つ時間は1つ。`time`は、同じ要素に別の場所で書いたtransitionを置き換える。
+- 1つの要素が持つ時間は1つ。
+- `text-align`や画像のように、CSSが途中の値を作れないプロパティは、すぐに変わる。
+- 無効な要素に書いた不透明度は、現れる動きには加わらない。
 - `press`は押せる要素のためのもの。CSS Coreはこれを検査しない。
 - コントラストや、トーンが目的に合うかは判定しない。
 - `@starting-style`に対応しないブラウザでは、現れる動きがなく、すぐに表示される。
 
-HTMLで宣言する役と理由（[css-core/0.2](css-core-spec.md)）は引き続き使えますが、任意です。サイトシステムには必要ありません。
+HTMLで宣言する役と理由（[css-core/0.2](css-core-spec.md)）は引き続き使えますが、任意です。サイトシステムには必要ありません。2つは別の契約です。`css-core/0.3`への適合は`css-core/0.2`への適合を含まず、その逆も含みません。
 
 ## Conformance（適合）
 
-`conformance/site.mjs`がSS-01からSS-11を調べます。`SCSS=フォルダ`で、`scss/`の代わりに別のSass実装を調べられます。すべて通れば、その実装は`css-core/0.3`に適合します。
+`conformance/site.mjs`がSS-01からSS-12を調べます。`SCSS=フォルダ`で、`scss/`の代わりに別のSass実装を調べられます。その実装は、上の呼び出し口をフォルダから、`scss/colors/_names.scss`の関数を`colors/names`から提供します。すべて通れば、その実装は`css-core/0.3`に適合します。ライブラリも、用意されていれば調べます。

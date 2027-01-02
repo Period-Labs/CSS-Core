@@ -1,74 +1,122 @@
-// node conformance/site.mjs    the site system (SS-01 to SS-11). SCSS=folder examines another implementation in place of scss/.
-import fs from 'node:fs'; import path from 'node:path'; import {fileURLToPath, pathToFileURL} from 'node:url';
+// node conformance/site.mjs    the site system (SS-01 to SS-12) and the library supplied with it.
+// SCSS=folder examines another Sass implementation in place of scss/. It may leave the library out.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import {fileURLToPath, pathToFileURL} from 'node:url';
 const load = async (name, env) => await import(name).catch(() => import(process.env[env]));
 const sass = await load('sass', 'SASS_PATH_MJS'), playwright = await load('playwright', 'PLAYWRIGHT_PATH');
-const here = path.dirname(fileURLToPath(import.meta.url)), lib = path.resolve(process.env.SCSS ?? path.join(here, '../scss'));
-const warnings = [], build = (body, config = '') => { warnings.length = 0; return sass.compileString(`@use 'sass:map';\n@use '${pathToFileURL(lib)}' as core${config};\n${body}`, {url: new URL('file:///site.scss'), importer: undefined, loadPaths: [path.dirname(lib)], logger: {warn: m => warnings.push(m)}}).css; };
-let n = 0, failed = 0; const is = (id, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { failed++; console.log(`FAIL ${id}: expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`); } };
-const flat = css => css.replace(/@charset "UTF-8";/, '').replace(/\s+/g, ' ').trim(), made = (m, config) => flat(build(`a { @include core.apply(${m}); }`, config));
-const stops = (id, m, ...says) => { n++; try { made(m); failed++; console.log(`FAIL ${id}: the build did not stop`); } catch (e) { for (const s of says) if (!String(e.sassMessage ?? e).includes(s)) { failed++; console.log(`FAIL ${id}: the message does not say ${s}: ${e.sassMessage}`); } } };
+const here = path.dirname(fileURLToPath(import.meta.url)), lib = path.resolve(process.env.SCSS ?? path.join(here, '../scss')), name = path.basename(lib);
+const warnings = [], logger = {warn: m => warnings.push(m)}, site = ' with ($unit: 1rem, $text-size: 1rem, $ratio: 1.25)';
+const build = (body, config = site) => { warnings.length = 0; return sass.compileString(`@use 'sass:map';\n@use '${pathToFileURL(lib)}' as core${config};\n${body}`, {url: new URL('file:///site.scss'), loadPaths: [path.dirname(lib)], logger}).css; };
+let n = 0, failed = 0; const fail = m => { failed++; console.log(`FAIL ${m}`); };
+const is = (id, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) fail(`${id}: expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`); };
+// The order of declarations within a rule is the implementation's.
+const flat = css => css.replace(/@charset "UTF-8";/, '').replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim().replace(/\{ ([^{}]*;) \}/g, (_, d) => `{ ${d.split(/; ?/).filter(Boolean).sort().join('; ')}; }`);
+const same = (id, got, want) => is(id, got, flat(want)), made = (m, config) => flat(build(`a { @include core.apply(${m}); }`, config));
+const refuses = (id, run, ...says) => { n++; try { run(); } catch (e) { const m = String(e.sassMessage ?? e); for (const s of says) if (!m.includes(s)) fail(`${id}: the message does not say ${s}: ${m}`); return; } fail(`${id}: the build did not stop`); };
+const stops = (id, m, ...says) => refuses(id, () => made(m), 'CSS Core', ...says);
 
 // SS-01: what is not written is not emitted.
-is('nothing', made('()'), '');
-is('one-value', made('(coloring: (text: red))'), 'a { color: red; }');
+same('nothing', made('()'), '');
+same('one value', made('(coloring: (text: red))'), 'a { color: red; }');
+const every = '(coloring: (fill: red, text: white, line: blue), text: (family: serif, size: 2em, weight: 500, leading: 1.5, tracking: 100), shape: (radius: 1px, ratio: 2, line: 3px), align: end, space: (outside: 4px, inside: 5px), effect: (shadow: none, surface: linear-gradient(red, blue)))';
+const everyMotion = '(motion: (x: 1px, y: 2px, z: 3px, perspective: 4px, rotate: 5deg, opacity: .6))', everyTime = '(time: (duration: 1s, curve: ease-in, delay: 2ms))', everyState = `map.merge(map.merge(${every}, ${everyMotion}), ${everyTime})`;
 // SS-02: a name outside the contract stops the build, and the message says which names may be used.
-stops('name', '(shpae: 1px)', 'shpae', 'shape', 'coloring'); stops('inner-name', '(space: (insde: 1))', 'space.insde', 'inside');
-stops('state-name', '(hover: (colring: (fill: red)))', 'hover.colring'); stops('enter-has-no-time', '(enter: (time: (duration: 1s)))', 'enter.time'); stops('not-a-map', '(shape: 1px)', 'shape');
-// SS-03: so does a value of the wrong type.
-for (const [k, v] of [['coloring: (fill', '12px'], ['coloring: (text', 'blu'], ['text: (leading', '2px'], ['text: (size', '12'], ['text: (weight', 'fat'], ['text: (weight', '0'], ['shape: (radius', '4'], ['shape: (radius', '1s'], ['shape: (ratio', '1px'], ['space: (inside', 'auto'], ['space: (inside', '1 2 3 4 5'], ['space: (outside', 'wide'], ['time: (duration', '0'], ['time: (duration', '1px'], ['time: (curve', 'smooth'], ['hover: (motion: (opacity', '2)'], ['hover: (motion: (x', '10deg)'], ['hover: (motion: (rotate', '0)']]) stops(`type ${k}: ${v}`, `(${k}: ${v}))`, k.split(': (').join('.'));
-stops('align', '(align: middle)', 'align'); stops('z-needs-perspective', '(press: (motion: (z: -10px)))', 'motion.perspective');
-is('references-pass', made('(coloring: (fill: var(--k), text: currentColor), shape: (radius: calc(1px + 1vw)), space: (inside: var(--s) 1))'), 'a { background-color: var(--k); color: currentColor; border-radius: calc(1px + 1vw); padding: var(--s) 1rem; }');
-// SS-04: steps.
-is('unit', made('(space: (outside: 0 auto, inside: .25 1 2px 50%))', ' with ($unit: 1em)'), 'a { margin: 0 auto; padding: 0.25em 1em 2px 50%; }');
-is('ratio', made('(text: core.text($step: 2, $tracking: 40))', ' with ($ratio: 2, $text-size: 10px)'), 'a { font-size: 40px; letter-spacing: 0.04em; }');
-is('step-down', made('(text: core.text($step: -1))', ' with ($ratio: 2)'), 'a { font-size: 0.5rem; }');
-// SS-05: parts are combined value by value, and a later one wins.
-is('combine', made('(coloring: (fill: red, text: white), shape: (radius: 1px)), (coloring: (fill: blue))'), 'a { background-color: blue; color: white; border-radius: 1px; }');
-is('style-is-stable', made('core.style(core.style((align: center)), (shape: core.$circle))'), 'a { border-radius: 50%; aspect-ratio: 1; text-align: center; }');
-made('(coloring: core.coloring($fill: red))'); is('fill-without-text-warns', warnings.length, 1); made('(coloring: core.coloring($fill: red, $text: white), hover: (coloring: (fill: blue)))'); is('hover-fill-does-not-warn', warnings.length, 0);
-// SS-06: presets.
-is('presets', flat(build('a { b: core.$aspect-hd == 16/9; c: map.get(core.$racetrack, radius); d: core.$aspect-silver * core.$aspect-silver; e: core.$aspect-golden * (core.$aspect-golden - 1); f: core.$screen-full-hd; }').replace('16/9', '')).replace(/b: [^;]+; /, ''), 'a { c: 9999px; d: 2; e: 1; f: 1920px; }');
-is('aspects', ['sd', 'hd', 'scope', 'photo'].map(k => +flat(build(`a { b: core.$aspect-${k}; }`)).match(/b: ([\d.]+)/)[1].slice(0, 7)), [1.33333, 1.77777, 2.4, 1.5]);
-is('screens', ['vga', 'hd', 'full-hd', 'wqhd', 'uhd-4k', 'dci-4k'].map(k => +flat(build(`a { b: core.$screen-${k}; }`)).match(/(\d+)px/)[1]), [640, 1280, 1920, 2560, 3840, 4096]);
-is('shapes', made('(shape: core.$circle), (coloring: (line: red))') + made('(shape: core.$square)') + made('(shape: core.$racetrack)'), 'a { border-color: red; border-radius: 50%; aspect-ratio: 1; }a { border-radius: 0; aspect-ratio: 1; }a { border-radius: 9999px; }');
-// Every name of the contract reaches the property it stands for.
-is('every look', made('(coloring: (fill: red, text: white, line: blue), text: (family: serif, size: 2em, weight: 500, leading: 1.5, tracking: 100), shape: (radius: 1px, ratio: 2, line: 3px), align: end, space: (outside: 4px, inside: 5px), effect: (shadow: none, surface: linear-gradient(red, blue)))'), 'a { background-color: red; color: white; border-color: blue; border-style: solid; border-width: 3px; border-radius: 1px; aspect-ratio: 2; text-align: end; margin: 4px; padding: 5px; font-family: serif; font-size: 2em; font-weight: 500; line-height: 1.5; letter-spacing: 0.1em; box-shadow: none; background-image: linear-gradient(red, blue); }');
-is('every motion', made('(press: (motion: (x: 1px, y: 2px, z: 3px, perspective: 4px, rotate: 5deg, opacity: .6)))').match(/(opacity|translate|rotate|transform): [^;]+/g), ['opacity: 0.6', 'translate: 1px 2px', 'rotate: 5deg', 'transform: perspective(4px) translateZ(3px)']);
-is('time', made('(time: (duration: 1s, curve: ease-in, delay: 2ms))').match(/(duration|function|delay): [^;]+/g), ['duration: 1s', 'function: ease-in', 'delay: 2ms']);
-is('widths', flat(build('@include core.below(9px) { a { b: 1; } } @include core.above(9px) { a { b: 2; } } @include core.between(9px, 10px) { a { b: 3; } }')), '@media (width < 9px) { a { b: 1; } } @media (width >= 9px) { a { b: 2; } } @media (9px <= width < 10px) { a { b: 3; } }');
-is('other tools', flat(build('a { @include core.center-block(9px); @include core.center-inside; @include core.marker(red, 2px); @include core.edged-text(red, 2px); } b { @include core.wrapped-image; }')), 'a { max-width: 9px; margin-inline: auto; display: grid; place-items: center; background-image: linear-gradient(transparent calc(100% - 2px), red 0); -webkit-text-stroke: calc(2 * 2px) red; paint-order: stroke fill; } b { display: block; width: 100%; height: auto; }');
+stops('name', '(shpae: 1px)', 'shpae', 'shape', 'coloring'); stops('inner name', '(space: (insde: 1))', 'space.insde', 'inside'); stops('not a map', '(shape: 1px)', 'shape'); stops('time in enter', '(enter: (time: (duration: 1s)))', 'enter.time');
+stops('motion at rest', '(motion: (x: 1px))', 'motion');
+for (const s of ['hover', 'press', 'disabled', 'enter']) { stops(`name in ${s}`, `(${s}: (colring: (fill: red)))`, `${s}.colring`); stops(`type in ${s}`, `(${s}: (coloring: (fill: 1px)))`, `${s}.coloring.fill`); stops(`inside auto in ${s}`, `(${s}: (space: (inside: auto)))`, `${s}.space.inside`); }
+// SS-03: a value is of the type the specification gives. [takes, refuses]
+const types = {
+  'coloring: (fill': [['red', '#123456', 'rgb(1 2 3 / .5)', 'currentColor', 'var(--a)', 'color-mix(in srgb, red, blue)'], ['12px', 'blu', '"red"', '"currentColor"', '"red("', '0']],
+  'text: (size': [['2em', '50%', '0', '1cqw', 'clamp(1rem, 2vw, 3rem)'], ['12', '-1px', '1s', '4foo', '1dpi', '1fr', '1Hz', '"1px"']],
+  'text: (weight': [['1', '1000', '450', 'normal', 'bold'], ['0', '1001', 'fat', '"bold"', '400px']], 'text: (leading': [['0', '1.5'], ['2px', '-1', 'normal']], 'text: (tracking': [['-20', '0', '40'], ['1px', '1em']],
+  'shape: (radius': [['0', '1px', '50%', 'max(1px, 2px)'], ['4', '-1px', '1s', '4foo']], 'shape: (ratio': [['1', '1.5'], ['0', '-1', '1px']], 'shape: (line': [['0', '1px', '.1em'], ['10%', '-1px', '1']],
+  'space: (outside': [['0 auto', '-1', '1 2 3 4', '-2px 10%', 'var(--a) 1'], ['wide', '1 2 3 4 5', '(1, 2)', '"auto"', '1s']], 'space: (inside': [['0', '1 2px 3% 4em'], ['auto', '-1', '1 -2px', '1 2 3 4 5']],
+  'time: (duration': [['0s', '150ms', 'var(--t)'], ['0', '1px', '-1s']], 'time: (delay': [['-1s', '0s'], ['0', '1px']], 'time: (curve': [['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'cubic-bezier(.4, 0, .2, 1)'], ['smooth', '"ease"', '1']],
+  'hover: (motion: (x': [['-1px', '10%', '0'], ['10deg', '1']], 'hover: (motion: (rotate': [['-5deg', '.5turn'], ['0', '1px']], 'hover: (motion: (opacity': [['0', '1', '.5'], ['-.1', '1.1', '50%']], 'hover: (motion: (perspective: 9px, z': [['-9px', '0'], ['10%', '1']], 'hover: (motion: (z: 1px, perspective': [['9px'], ['10%', '-1px']],
+};
+for (const [k, [yes, no]] of Object.entries(types)) { const close = ')'.repeat(k.split('(').length); for (const v of yes) { n++; try { made(`(${k}: ${v}${close}`); } catch (e) { fail(`takes ${k}: ${v}: ${e.sassMessage}`); } } for (const v of no) stops(`refuses ${k}: ${v}`, `(${k}: ${v}${close}`, k.split(': (').map(x => x.split(', ').pop()).join('.')); }
+for (const v of ['start', 'center', 'end']) same(`align ${v}`, made(`(align: ${v})`), `a { text-align: ${v}; }`); stops('align middle', '(align: middle)', 'align'); stops('align quoted', '(align: "center")', 'align');
+stops('z needs perspective', '(press: (motion: (z: -10px)))', 'motion.perspective');
+same('functions pass', made('(coloring: (fill: var(--k), text: currentColor), shape: (radius: calc(1px + 1vw)), space: (inside: var(--s) 1), text: (tracking: var(--a)))'), 'a { background-color: var(--k); color: currentColor; border-radius: calc(1px + 1vw); padding: var(--s) 1rem; letter-spacing: calc(var(--a) / 1000 * 1em); }');
+// SS-04: what the site decides once. Nothing stands in for what it has not given.
+same('unit', made('(space: (outside: 0 auto, inside: .25 1 2px 50%))', ' with ($unit: 1em)'), 'a { margin: 0 auto; padding: 0.25em 1em 2px 50%; }');
+same('ratio', made('(text: core.text($step: 2, $tracking: 40))', ' with ($ratio: 2, $text-size: 10px)'), 'a { font-size: 40px; letter-spacing: 0.04em; }');
+same('step down', made('(text: core.text($step: -1))', ' with ($ratio: 2, $text-size: 1rem)'), 'a { font-size: 0.5rem; }'); same('step 0 needs no ratio', made('(text: core.text($step: 0))', ' with ($text-size: 2rem)'), 'a { font-size: 2rem; }');
+same('fluid', made('(text: core.text($step: 1), space: (inside: 2))', ' with ($ratio: 2, $text-size: clamp(1rem, 2vw, 2rem), $unit: var(--u))'), 'a { font-size: calc(clamp(1rem, 2vw, 2rem) * 2); padding: calc(var(--u) * 2); }');
+for (const [id, m, config, say] of [['no unit', '(space: (inside: 1))', '', '$unit'], ['no text size', '(text: core.text($step: 1))', ' with ($ratio: 2)', '$text-size'], ['no ratio', '(text: core.text($step: 1))', ' with ($text-size: 1rem)', '$ratio'], ['unit without a unit', '(space: (inside: 1))', ' with ($unit: 5)', '$unit'], ['unit of time', '(space: (inside: 1))', ' with ($unit: 1s)', '$unit'], ['ratio of 0', '(text: core.text($step: 1))', ' with ($text-size: 1rem, $ratio: 0)', '$ratio']]) refuses(id, () => made(m, config), 'CSS Core', say);
+same('nothing needed', made('(space: (inside: 0 2px))', ''), 'a { padding: 0 2px; }');
+// SS-05: parts are combined value by value, and a later one wins. null takes away.
+same('combine', made('(coloring: (fill: red, text: white), shape: (radius: 1px)), (coloring: (fill: blue))'), 'a { background-color: blue; color: white; border-radius: 1px; }');
+same('style is stable', made('core.style(core.style((align: center)), (shape: (radius: 1px)))'), 'a { border-radius: 1px; text-align: center; }');
+same('null', made('core.style((coloring: (fill: red, text: white), align: end, hover: (align: end), press: (align: end), disabled: (align: end), enter: (align: end), time: (duration: 1s)), (coloring: (fill: null), hover: null, press: null, disabled: null, enter: null, time: null))'), 'a { color: white; text-align: end; }');
+made('core.style((coloring: core.coloring($fill: red)))'); is('a fill without text warns once', warnings.length, 1); build('$a: core.style((coloring: core.coloring($fill: red)));'); is('a part does not warn', warnings.length, 0);
+made('(coloring: core.coloring($fill: red, $text: white), hover: (coloring: (fill: blue)))'); is('a state does not warn', warnings.length, 0); made('(enter: (motion: (opacity: 0)))'); is('enter without time warns', warnings.length, 1);
+// The table of properties.
+same('every look', made(every), 'a { background-color: red; color: white; border-color: blue; border-style: solid; border-width: 3px; border-radius: 1px; aspect-ratio: 2; text-align: end; margin: 4px; padding: 5px; font-family: serif; font-size: 2em; font-weight: 500; line-height: 1.5; letter-spacing: 0.1em; box-shadow: none; background-image: linear-gradient(red, blue); }');
 
 // SS-11: named colors. The fixture has a canonical value for both names, and a compatible value for the first only.
-const names = (body, config = '') => flat(sass.compileString(`@use 'names' as n${config};\n${body}`, {loadPaths: [path.join(here, 'fixtures')], logger: sass.Logger.silent}).css);
-is('canonical by default', names('a { b: n.$見本色; c: n.$片方色; }'), 'a { b: #111111; c: #333333; }');
-is('compatible, else canonical', names('a { b: n.$見本色; c: n.$片方色; }', ' with ($prefer: compatible)'), 'a { b: #222222; c: #333333; }');
-is('one name at a time', names("a { b: n.color('見本色', compatible); c: n.color('見本色'); d: n.source('片方色', compatible); }"), 'a { b: #222222; c: #111111; d: canonical; }');
-// The site's own set lies over the shared one, and never changes it.
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'names-')); fs.writeFileSync(path.join(tmp, '_names.scss'), fs.readFileSync(path.join(here, 'fixtures/_names.scss'), 'utf8').replace('../../scss/colors/names', `${name}/colors/names`));
+const names = (body, config = '') => flat(sass.compileString(`@use 'names' as n${config};\n${body}`, {loadPaths: [tmp, path.dirname(lib)], logger: sass.Logger.silent}).css);
 const own = " with ($prefer: compatible, $own: ('見本色': canonical, '片方色': #444444, '店の色': #555555))";
-is('own value, own choice, own name', names("a { b: n.$見本色; c: n.$片方色; d: n.color('店の色'); }", own), 'a { b: #111111; c: #444444; d: #555555; }');
-is('shared values stay', names("a { b: n.color('見本色', compatible); c: n.color('片方色', canonical); d: n.source('片方色'); e: n.source('片方色', compatible); }", own), 'a { b: #222222; c: #333333; d: own; e: canonical; }');
-for (const [id, body, config, say] of [['unknown name', "a { b: n.color('無い色'); }", '', '無い色'], ['unknown series', 'a { b: n.$見本色; }', ' with ($prefer: popular)', 'popular'], ['own of a wrong type', 'a { b: 1; }', " with ($own: ('見本色': 12px))", '見本色'], ['own series of an unknown name', 'a { b: 1; }', " with ($own: ('無い色': compatible))", '無い色'], ['a series of an own name', "a { b: n.color('店の色', canonical); }", own, '店の色']]) { n++; try { names(body, config); failed++; console.log(`FAIL ${id}: the build did not stop`); } catch (e) { if (!String(e.sassMessage).includes(say)) { failed++; console.log(`FAIL ${id}: ${e.sassMessage}`); } } }
+same('canonical by default', names('a { b: n.$見本色; c: n.$片方色; }'), 'a { b: #111111; c: #333333; }');
+same('compatible, else canonical', names('a { b: n.$見本色; c: n.$片方色; }', ' with ($prefer: compatible)'), 'a { b: #222222; c: #333333; }');
+same('one name at a time', names("a { b: n.color('見本色', compatible); c: n.color('見本色'); d: n.source('片方色', compatible); }"), 'a { b: #222222; c: #111111; d: canonical; }');
+// The site's own set lies over the shared one, and never changes it.
+same('own value, own choice, own name', names("a { b: n.$見本色; c: n.$片方色; d: n.color('店の色'); }", own), 'a { b: #111111; c: #444444; d: #555555; }');
+same('shared values stay', names("a { b: n.color('見本色', compatible); c: n.color('片方色', canonical); d: n.source('片方色'); e: n.source('片方色', compatible); }", own), 'a { b: #222222; c: #333333; d: own; e: canonical; }');
+for (const [id, body, config, say] of [['unknown name', "a { b: n.color('無い色'); }", '', '無い色'], ['unknown series', 'a { b: n.$見本色; }', ' with ($prefer: popular)', 'popular'], ['own of a wrong type', 'a { b: 1; }', " with ($own: ('見本色': 12px))", '見本色'], ['own series of an unknown name', 'a { b: 1; }', " with ($own: ('無い色': compatible))", '無い色'], ['a series of an own name', "a { b: n.color('店の色', canonical); }", own, '店の色']]) refuses(id, () => names(body, config), 'CSS Core', say);
+fs.rmSync(tmp, {recursive: true});
 
-// The names that are supplied: every one can be read, in both series, and the site's example lays its own over them.
-const ja = (body, file) => flat(sass.compileString(`@use '${file}' as n;\n${body}`, {loadPaths: [path.join(here, '..')]}).css);
-const table = fs.readFileSync(path.join(here, '../scss/colors/ja.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
-is('ja', ja(`a { ${table.map(([t], i) => `a${i}: n.$${t}; b${i}: n.color('${t}', compatible);`).join(' ')} }`, 'scss/colors/ja').match(/#\w{6}/g).map(x => x.toUpperCase()), table.flatMap(r => [r[3], r[4]]));
-is('the set of the example', ja("a { b: n.$藍色; c: n.$桜色; d: n.$縹色; e: n.color('暖簾の藍'); }", 'examples/site/colors'), 'a { b: #234B6A; c: #fbe4e6; d: #2792C3; e: #14536b; }');
-
-// SS-07 to SS-10, in a browser.
+// In a browser.
 const browser = await playwright[process.env.BROWSER ?? 'chromium'].launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {}), page = await browser.newPage();
-const css = build(`button { @include core.apply((coloring: (fill: rgb(1, 1, 1), text: white), time: (duration: 10s, curve: linear), hover: (coloring: (fill: rgb(2, 2, 2))), press: (motion: (y: 9px), time: (duration: 0s)), disabled: (coloring: (fill: rgb(3, 3, 3))), enter: (motion: (x: 100px, opacity: 0)))); }`) + 'body{padding:50px}button{width:100px;height:50px}';
-const put = async (attr, reduced, extra = '') => { await page.mouse.move(0, 0); await page.emulateMedia({reducedMotion: reduced ? 'reduce' : 'no-preference'}); await page.setContent(`<!doctype html><style>${css}${extra}</style><body>`); await page.evaluate(a => { document.body.innerHTML = `<button id=t ${a}>x</button>`; getComputedStyle(document.querySelector('#t')).opacity; }, attr); };
-const look = () => page.evaluate(() => { const t = document.querySelector('#t'); t.getAnimations().forEach(a => a.finish()); const s = getComputedStyle(t); return {fill: s.backgroundColor, translate: s.translate, outline: s.outlineStyle}; });
-// The entrance is finished first, or the pointer would not be over the element.
-const over = async () => { await look(); await page.mouse.move(100, 75); if (!await page.evaluate(() => document.querySelector('#t').matches(':hover'))) throw Error('the pointer is not over the element'); return look(); };
-await put(''); is('enter', await page.evaluate(() => { const t = document.querySelector('#t'), a = t.getAnimations(); a.forEach(x => { x.pause(); x.currentTime = 5000; }); const s = getComputedStyle(t); return [s.translate, s.opacity, a.length]; }), ['50px', '0.5', 2]);
-is('rest', (await look()).fill, 'rgb(1, 1, 1)'); is('hover', (await over()).fill, 'rgb(2, 2, 2)'); await page.mouse.down(); is('press', (await look()).translate, '0px 9px'); await page.mouse.up();
-for (const a of ['disabled', 'aria-disabled=true']) { await put(a); await over(); await page.mouse.down(); const l = await look(); is(`no reaction when ${a}`, [l.fill, l.translate], ['rgb(3, 3, 3)', 'none']); await page.mouse.up(); }
-await put('aria-disabled=false'); is('aria-disabled=false reacts', (await over()).fill, 'rgb(2, 2, 2)');
-await put('', true); is('reduced: at once, without travel', await page.evaluate(() => [document.querySelector('#t').getAnimations().length, getComputedStyle(document.querySelector('#t')).transitionDuration]), [0, '0s']); await over(); await page.mouse.down(); is('reduced: press does not travel', (await look()).translate, 'none'); await page.mouse.up();
-await put(''); await page.evaluate(() => document.querySelector('#t').focus({focusVisible: true})); const mine = (await look()).outline; await page.evaluate(() => { document.querySelector('style').remove(); }); is('focus indicator untouched', mine, (await look()).outline);
-is('hover only where a pointer can hover', /@media \(hover: hover\) \{ button:where/.test(flat(css)), true);
-// The example is up to date, and every part of it builds.
-const example = path.join(here, '../examples/site/parts'); is('example', sass.compile(`${example}.scss`).css.trim(), fs.readFileSync(`${example}.css`, 'utf8').trim());
-console.log(`site system on ${process.env.BROWSER ?? 'chromium'}: ${n} checks, ${failed} mismatches`); await browser.close(); process.exit(failed ? 1 : 0);
+const states = '(coloring: (fill: rgb(1, 1, 1), text: white), time: (duration: 10s, curve: linear), hover: (coloring: (fill: rgb(2, 2, 2)), shape: (radius: 9px)), press: (coloring: (fill: rgb(4, 4, 4)), motion: (y: 9px, opacity: .5), time: (duration: 0s)), disabled: (coloring: (fill: rgb(3, 3, 3))), enter: (motion: (x: 100px, opacity: 0)))';
+const put = async (attr, {reduced = false, style = states, before = '', after = '', rest = true} = {}) => { await page.mouse.move(0, 0); await page.emulateMedia({reducedMotion: reduced ? 'reduce' : 'no-preference'});
+  await page.setContent(`<!doctype html><style>body{padding:50px}button{width:100px;height:50px}${before}</style><style id=s>${build(`button { @include core.apply(${style}); }`)}</style><style>${after}</style><body>`);
+  await page.evaluate(a => { document.body.innerHTML = `<button id=t ${a}>x</button>`; getComputedStyle(document.querySelector('#t')).opacity; }, attr); if (rest) await look(); };
+const look = (finish = true) => page.evaluate(f => { const t = document.querySelector('#t'); if (f) t.getAnimations().forEach(a => a.finish()); const s = getComputedStyle(t); return {fill: s.backgroundColor, translate: s.translate, opacity: s.opacity, radius: s.borderTopLeftRadius}; }, finish);
+const over = async () => { await page.mouse.move(100, 75); if (!await page.evaluate(() => document.querySelector('#t').matches(':hover'))) throw Error('the pointer is not over the element'); };
+const running = () => page.evaluate(() => { const t = document.querySelector('#t'); getComputedStyle(t).opacity; return [...new Set(t.getAnimations().map(a => a.transitionProperty.replace(/^(border|margin|padding)-(top|right|bottom|left)-?/, '$1-').replace(/^border-(left|right)-radius$/, 'border-radius').replace(/-$/, '')))].sort(); });
+// SS-06 and SS-07: which state is seen.
+await put(''); is('rest', (await look()).fill, 'rgb(1, 1, 1)'); await over(); is('hover', (await look()).fill, 'rgb(2, 2, 2)'); await page.mouse.down(); { const l = await look(); is('press over hover', [l.fill, l.translate, l.opacity, l.radius], ['rgb(4, 4, 4)', '0px 9px', '0.5', '9px']); } await page.mouse.up();
+for (const a of ['disabled', 'aria-disabled=true']) { await put(a); await over(); await page.mouse.down(); const l = await look(); is(`no reaction when ${a}`, [l.fill, l.translate, l.opacity, l.radius], ['rgb(3, 3, 3)', 'none', '1', '0px']); await page.mouse.up(); }
+await put('aria-disabled=false'); await over(); is('aria-disabled=false reacts', (await look()).fill, 'rgb(2, 2, 2)');
+// SS-08: every rule for hover stands where a pointer can hover.
+is('hover only where a pointer can hover', await page.evaluate(() => { const out = []; const walk = (rules, media) => { for (const r of rules) { const m = r.conditionText ? [...media, r.conditionText] : media; if (r.selectorText?.includes(':hover')) out.push(m.some(x => /\(hover: hover\)/.test(x))); if (r.cssRules) walk(r.cssRules, m); } }; walk(document.querySelector('#s').sheet.cssRules, []); return [out.length > 0, out.every(Boolean)]; }), [true, true]);
+// SS-09: what is in time, and the entrance.
+await put('', {rest: false}); is('enter', await page.evaluate(() => { const t = document.querySelector('#t'), a = t.getAnimations(); a.forEach(x => { x.pause(); x.currentTime = 5000; }); const s = getComputedStyle(t); return [s.translate, s.opacity, a.length]; }), ['50px', '0.5', 2]);
+await put('', {style: '(coloring: (fill: red, text: white), time: (duration: 10s))'}); await page.evaluate(() => Object.assign(document.querySelector('#t').style, {backgroundColor: 'blue', color: 'red', borderColor: 'blue', boxShadow: '0 0 9px red', opacity: .5, translate: '9px', rotate: '9deg', transform: 'scale(2)', padding: '9px', width: '200px', borderRadius: '9px'}));
+is('time covers', await running(), ['background-color', 'border-color', 'box-shadow', 'color', 'opacity', 'rotate', 'transform', 'translate']);
+await put(''); await over(); is('and what a state writes', await running(), ['background-color', 'border-radius']);
+await put('', {rest: false, style: '(time: (duration: 10s), shape: (radius: 0, line: 1px), space: (outside: 0, inside: 0), text: (size: 1em, weight: 400, leading: 1, tracking: 0), enter: (shape: (radius: 9px, line: 9px), space: (outside: 9px, inside: 9px), text: (size: 2em, weight: 900, leading: 2, tracking: 100)))'}); is('enter from every look', await running(), ['border-radius', 'border-width', 'font-size', 'font-weight', 'letter-spacing', 'line-height', 'margin', 'padding']);
+await put('', {style: '(hover: (coloring: (fill: blue), time: (duration: 10s)))'}); await over(); await page.evaluate(() => { document.querySelector('#t').style.width = '200px'; }); is('time in a state only', await running(), ['background-color']);
+// SS-10: reduced motion. No travel, no time, whoever wrote it. Color and opacity stay.
+await put('', {reduced: true, rest: false}); is('reduced: there at once', [await running(), (await look(false)).opacity], [[], '1']); await over(); is('reduced: hover at once', [await running(), (await look(false)).fill, (await look(false)).radius], [[], 'rgb(2, 2, 2)', '9px']); await page.mouse.down(); { const l = await look(false); is('reduced: press without travel', [l.fill, l.translate, l.opacity], ['rgb(4, 4, 4)', 'none', '0.5']); } await page.mouse.up();
+await put('', {reduced: true, rest: false, before: 'button{transition:all 3s}', after: 'button{transition-delay:2s}'}); is('reduced: a delay written elsewhere', [await running(), (await look(false)).opacity], [[], '1']); await over(); is('reduced: a transition written elsewhere', await running(), []);
+await put('', {before: 'button{transition:all 3s}'}); await page.evaluate(() => { document.querySelector('#t').style.width = '200px'; }); is('time replaces a transition written elsewhere', await running(), []);
+// SS-12: the focus indicator.
+for (const a of ['', 'aria-disabled=true']) { await put(a); const ring = () => page.evaluate(() => { const t = document.querySelector('#t'); t.focus({focusVisible: true}); t.getAnimations().forEach(x => x.finish()); const s = getComputedStyle(t); return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset]; }); const mine = await ring(); await page.evaluate(() => document.querySelector('#s').remove()); await page.evaluate(() => { document.querySelector('#t').style.color = 'white'; }); is(`focus indicator ${a}`, mine, await ring()); }
+// SS-01 again: with everything written, only the properties of the table, and time.
+{ const css = build(`button { @include core.apply(map.merge(map.merge(${every}, ${everyTime}), (hover: ${everyState}, press: ${everyState}, disabled: ${everyState}, enter: map.merge(${every}, ${everyMotion})))); }`), base = ['aspect-ratio', 'background-color', 'background-image', 'border-color', 'border-radius', 'border-style', 'border-width', 'box-shadow', 'color', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'line-height', 'margin', 'padding', 'text-align'];
+  is('only the properties of the table', [...new Set([...css.matchAll(/^\s*([a-z-]+): [^{}\n]*;$/gm)].map(m => m[1]))].sort(), [...base, 'opacity', 'rotate', 'transform', 'transition-delay', 'transition-duration', 'transition-property', 'transition-timing-function', 'translate'].sort()); }
+// In the site's own layer, a later layer is stronger.
+await page.setContent(`<!doctype html><style>@layer components, utilities; ${build('@layer components { button { @include core.apply((coloring: (fill: red, text: white))); } }')} @layer utilities { button { background-color: rgb(5, 5, 5); } }</style><button id=t>x</button>`); is('in a layer', (await look()).fill, 'rgb(5, 5, 5)');
+await browser.close();
+
+// The library: presets, tools, and the supplied names. It is not part of the contract.
+const supplied = !process.env.SCSS || fs.existsSync(path.join(lib, '_presets.scss'));
+if (supplied) {
+  const num = v => +flat(build(`a { b: core.$${v}; }`)).match(/b: ([\d.]+)/)[1];
+  is('aspects', ['sd', 'hd', 'scope', 'photo', 'silver', 'golden'].map(k => num(`aspect-${k}`).toFixed(4)), [4 / 3, 16 / 9, 12 / 5, 3 / 2, Math.SQRT2, (1 + Math.sqrt(5)) / 2].map(x => x.toFixed(4)));
+  is('screens', ['vga', 'hd', 'full-hd', 'wqhd', 'uhd-4k', 'dci-4k'].map(k => num(`screen-${k}`)), [640, 1280, 1920, 2560, 3840, 4096]);
+  same('shapes', made('(shape: core.$circle)') + ' ' + made('(shape: core.$square)') + ' ' + made('(shape: core.$racetrack)'), 'a { border-radius: 50%; aspect-ratio: 1; } a { border-radius: 0; aspect-ratio: 1; } a { border-radius: 9999px; }');
+  same('widths', flat(build('@include core.below(9px) { a { b: 1; } } @include core.above(9px) { a { b: 2; } } @include core.between(9px, 10px) { a { b: 3; } }')), '@media (width < 9px) { a { b: 1; } } @media (width >= 9px) { a { b: 2; } } @media (9px <= width < 10px) { a { b: 3; } }');
+  same('other tools', flat(build('a { @include core.center-block(9px); @include core.center-inside; @include core.marker(red, 2px); @include core.edged-text(red, 2px); } b { @include core.wrapped-image; }')), 'a { max-width: 9px; margin-inline: auto; display: grid; place-items: center; background-image: linear-gradient(transparent calc(100% - 2px), red 0); -webkit-text-stroke: calc(2 * 2px) red; paint-order: stroke fill; } b { display: block; width: 100%; height: auto; }');
+  const table = fs.readFileSync(path.join(here, '../scss/colors/ja.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
+  const ja = sass.compileString(`@use '${name}/colors/ja' as n;\na { ${table.map(([t], i) => `a${i}: n.$${t}; b${i}: n.color('${t}', compatible);`).join(' ')} }`, {loadPaths: [path.dirname(lib)]}).css;
+  is('every Japanese name, in both series', ja.match(/#\w{6}/g).map(x => x.toUpperCase()), table.flatMap(r => [r[3], r[4]]));
+} else console.log('The library is not supplied, and was not examined.');
+// The example uses scss/ of this repository.
+if (!process.env.SCSS) {
+  same('the set of the example', flat(sass.compileString("@use 'examples/site/colors' as n; a { b: n.$藍色; c: n.$桜色; d: n.$縹色; e: n.color('暖簾の藍'); }", {loadPaths: [path.join(here, '..')]}).css), 'a { b: #234B6A; c: #fbe4e6; d: #2792C3; e: #14536b; }');
+  const example = path.join(here, '../examples/site/parts'); is('the example is up to date', sass.compile(`${example}.scss`).css.trim(), fs.readFileSync(`${example}.css`, 'utf8').trim());
+}
+console.log(`site system on ${process.env.BROWSER ?? 'chromium'}: ${n} checks, ${failed} mismatches`); process.exit(failed ? 1 : 0);

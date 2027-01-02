@@ -57,7 +57,7 @@ Presentation refers to the other layers. They MUST NOT refer to it. Choosing a v
 @layer reset, base, components, css-core, utilities;
 ```
 
-Later layers are stronger, and a style outside layers is stronger than all of them. Every file of CSS Core states this order, so the files may load in any order among themselves. A page whose own layers load before CSS Core, or which adds a layer such as `theme`, MUST state the whole order before anything else. CC-10, CC-12 and CC-16 hold under this order.
+Later layers are stronger, and a style outside layers is stronger than all of them. Every file in `src/` states this order, so the files may load in any order among themselves. A page whose own layers load before CSS Core, or which adds a layer such as `theme`, MUST state the whole order before anything else. CC-10, CC-12 and CC-16 hold under this order.
 
 ## Requirements
 

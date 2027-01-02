@@ -24,13 +24,15 @@ With css-core/0.2 an element declared its reason in HTML, and each reason was de
 
 ## Decision
 
-A site writes its rules in base, and parts call them by name. CSS Core holds the system, the contract and the presets. Sass is the formal way of writing.
+A site writes its rules in base, and parts call them by name. CSS Core holds the system and the contract, and supplies presets, color names and tools beside them as a library. Sass is the formal way of writing.
 
 | Rejected | Reason |
 |---|---|
 | Making the HTML declaration of reasons the main way of writing | It repeats, and it does not hold a site's type, colors and shapes. It remains as an option |
 | Custom properties alone | They cannot stop a wrong name or type at build time, or combine several values under one name |
 | Key color, unit of space or "refined" in CSS Core | Changing their values does not make the names false. They are the site's |
+| Presets and color names inside the contract | They name values, which Core Standard does not allow a contract to do (CS-02, CS-04). In the same repository but outside the contract, they can be used as they are and replaced |
+| Default values for the unit of space, the size of text and its ratio | They would be CSS Core's judgment of a look, made silently (CS-04) |
 | Treating a tone as base | Base is the site's rules. A tone is one of the things it uses |
 | `color` for the set of fill, text and line | It reads as one color |
 | `paint`, `ink` for the same set | `paint()` is a CSS function, and ink belongs to print |

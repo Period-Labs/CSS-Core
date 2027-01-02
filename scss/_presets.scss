@@ -1,4 +1,5 @@
-// Presets. A value belongs here only when changing it would make its name false.
+// Presets: shared definitions, a library outside the contract.
+// A value belongs here only when it is defined elsewhere, so that changing it would make its name false.
 @use 'sass:math';
 
 // Shapes

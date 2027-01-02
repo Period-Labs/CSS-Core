@@ -1,6 +1,6 @@
 # CSS Core
 
-サイトの決まりを`base`に一度だけ書き、`parts`からは名前で呼ぶだけにするための仕組みです。CSS Coreが持つのは、仕組み、書いてよい名前（契約）、誰にとっても同じ定義（プリセット）です。キーカラーや「上質」などの見た目は持ちません。
+サイトの決まりを`base`に一度だけ書き、`parts`からは名前で呼ぶだけにするための仕組みです。CSS Coreが持つのは、仕組みと、書いてよい名前（契約）です。レーストラック形やフルHDのように誰にとっても同じ定義と、和名は、契約の外のライブラリとして添えています。キーカラーや「上質」などの見た目は持ちません。
 
 ```scss
 // base.scss   サイトの決まり
@@ -22,7 +22,15 @@ $button: core.style((
 button { @include base.apply(base.$button); }
 ```
 
-契約にない名前や型の違う値を書くと、使える名前を示してビルドが止まります。出力は普通のCSSです。
+契約にない名前や型の違う値を書くと、使える名前を示してビルドが止まります。余白の基準（`$unit`）のようにサイトが決める値は、決めずに使うと止まります。出力は普通のCSSです。
+
+使うときは、サイトのフォルダに`css-core`という名前で置きます。
+
+```sh
+git clone https://github.com/Period-Labs/CSS-Core css-core
+npm install sass
+npx sass -I . parts.scss parts.css
+```
 
 ### 和名
 
@@ -47,8 +55,8 @@ button { @include base.apply(base.$button); }
 - [見本サイト](examples/site/)：[トーン「上質」](examples/site/tones/_refined.scss)、[色名](examples/site/_colors.scss)、[base](examples/site/_base.scss)、[parts](examples/site/parts.scss)
 
 ```sh
-npm install sass playwright && npx playwright install chromium
-npx sass examples/site/parts.scss examples/site/parts.css
+npm install --no-save sass playwright && npx playwright install chromium
+npx sass --no-source-map examples/site/parts.scss examples/site/parts.css
 node conformance/site.mjs    # 適合テスト（サイトシステム）
 ```
 

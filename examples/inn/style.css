@@ -365,6 +365,7 @@ section {
 }
 .hero h1 {
   writing-mode: vertical-rl;
+  white-space: nowrap;
   letter-spacing: 0.2em;
   transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
   transition-duration: calc(var(--plain-time) * 10);

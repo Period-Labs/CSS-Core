@@ -42,7 +42,7 @@ $line: $thin solid;
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea {
     @include plain.apply(plain.$field); display: block; width: 100%; max-width: plain.chars(25);
   }
-  select { min-block-size: calc(1em * var(--plain-lead) + 1.1em + #{$thin} * 2); }  // ほかの欄と同じ高さ
+  select:not([multiple], [size]) { block-size: calc(1em * var(--plain-lead) + 1.1em + #{$thin} * 2); }  // ほかの欄と同じ高さ
   :is(p, div):has(> button:first-child) { display: flex; flex-wrap: wrap; gap: calc(#{$one} / 2); max-width: none; }
   [type="checkbox"], [type="radio"], [type="range"], progress { accent-color: var(--plain-key); }
   [type="checkbox"], [type="radio"] { inline-size: 1.25em; block-size: 1.25em; vertical-align: -.25em; }

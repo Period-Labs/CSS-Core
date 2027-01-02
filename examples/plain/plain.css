@@ -193,8 +193,8 @@
     width: 100%;
     max-width: calc(var(--plain-text) * 25);
   }
-  select {
-    min-block-size: calc(1em * var(--plain-lead) + 1.1em + calc(var(--plain-text) / 16) * 2);
+  select:not([multiple], [size]) {
+    block-size: calc(1em * var(--plain-lead) + 1.1em + calc(var(--plain-text) / 16) * 2);
   }
   :is(p, div):has(> button:first-child) {
     display: flex;

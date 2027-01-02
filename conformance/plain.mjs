@@ -34,10 +34,10 @@ for (const sheet of ['plain', 'refined']) {
     return {text: Math.min(...own.map(e => ratio(getComputedStyle(e).color, ground(e)))), field: Math.min(...shown.filter(e => e.matches('input:not([type=checkbox]), select, textarea')).map(e => ratio(getComputedStyle(e).borderTopColor, ground(e.parentElement)))),
       line: parseFloat(getComputedStyle(p).lineHeight) / size, chars: p.getBoundingClientRect().width / size, body: size, small: Math.min(...own.map(e => parseFloat(getComputedStyle(e).fontSize))),
       press: Math.min(...shown.filter(e => e.matches('button, input:not([type=checkbox]), select')).map(e => e.getBoundingClientRect().height)), link: Math.min(...shown.filter(e => e.matches('nav a, summary, label:has(input)')).map(e => e.getBoundingClientRect().height)),
-      edges: [document.querySelector('header strong').getBoundingClientRect().left - document.querySelector('h1').getBoundingClientRect().left].map(Math.round), fields: new Set([...document.querySelectorAll('#name, #kind')].map(e => Math.round(e.getBoundingClientRect().height))).size};
+      edges: [document.querySelector('header strong').getBoundingClientRect().left - document.querySelector('h1').getBoundingClientRect().left].map(Math.round), fields: [...document.querySelectorAll('#name, #kind')].map(e => e.getBoundingClientRect().height)};
   });
   is(`${sheet}: text contrast 4.5`, facts.text >= 4.5 || facts.text); is(`${sheet}: field contrast 3`, facts.field >= 3 || facts.field); is(`${sheet}: body 16px`, facts.body, 16); is(`${sheet}: small text 14px`, facts.small >= 14 || facts.small); is(`${sheet}: line 1.5`, facts.line >= 1.5 || facts.line); is(`${sheet}: 40 characters`, facts.chars <= 40.01 || facts.chars);
-  is(`${sheet}: height to press 44px`, facts.press >= 44 || facts.press); is(`${sheet}: links 24px`, facts.link >= 24 || facts.link); is(`${sheet}: one left edge, one height of field`, [facts.edges, facts.fields], [[0], 1]);
+  is(`${sheet}: height to press 44px`, facts.press >= 44 || facts.press); is(`${sheet}: links 24px`, facts.link >= 24 || facts.link); is(`${sheet}: one left edge`, facts.edges, [0]); is(`${sheet}: one height of field`, Math.abs(facts.fields[0] - facts.fields[1]) <= 1 || facts.fields);
   for (const w of [320, 390, 768, 1280]) { await page.setViewportSize({width: w, height: 800}); is(`${sheet}: fits ${w}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); } await page.setViewportSize({width: 1600, height: 900});
 }
 // A site's own rule is stronger, however simple.

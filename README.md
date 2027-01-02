@@ -47,6 +47,17 @@ CSS Coreは見た目を決めないので、それだけでは文章が並ぶだ
 
 [見本ページ](examples/plain/index.html)は、同じHTMLのまま[無難](examples/plain/plain.scss)と[上質](examples/plain/refined.scss)を切り替えられます。
 
+地の色が違う「場」と、並べ方も用意しています。クラスは付けず、サイトのセレクターに渡します。
+
+```scss
+main { @include plain.bands; }                            // 節を画面の端まで広げる
+section { @include plain.band; }
+.night { @include plain.field(#16262c, #f3ecd2); }        // 地と文字。リンクもボタンもついてくる
+.rooms ul { @include plain.cards(15, 1); }                // 1枚15字以上で、入るだけ横に
+```
+
+性格の違う3つの例があります。[静かな宿](examples/inn/)、[詰まった受付台帳](examples/desk/)、[にぎやかな夜市](examples/fair/)で、内容は架空です。
+
 ### 画面の幅
 
 幅で変わる値は、値の中に書けます。`base`に書いておけば、`parts`は名前を呼ぶだけで済みます。
@@ -84,7 +95,7 @@ $card: core.style((
 `@use 'colors' as 色名;`で読み込み、`色名.$藍色`や`色名.color('暖簾の藍')`で使います。
 
 - [仕様（英語・正本）](docs/css-core-site-spec.md) / [日本語訳](translations/ja-JP/css-core-site-spec.md)
-- [この形にした理由と、退けた案](translations/ja-JP/2027-01-02-css-core-site-system-decision.md)、[「無難」についての決定](translations/ja-JP/2027-01-02-css-core-plain-decision.md)
+- [この形にした理由と、退けた案](translations/ja-JP/2027-01-02-css-core-site-system-decision.md)、[「無難」についての決定](translations/ja-JP/2027-01-02-css-core-plain-decision.md)、[場と並べ方についての決定](translations/ja-JP/2027-01-02-css-core-fields-decision.md)
 - [見本サイト](examples/site/)：[トーン「上質」](examples/site/tones/_refined.scss)、[色名](examples/site/_colors.scss)、[base](examples/site/_base.scss)、[parts](examples/site/parts.scss)
 
 ```sh

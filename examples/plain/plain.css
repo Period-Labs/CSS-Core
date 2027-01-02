@@ -47,14 +47,20 @@
   --plain-ink: #1a1a1a;
   --plain-ground: white;
   --plain-key: #165e83;
+  --plain-title: var(--plain-ink);
+  --plain-family: system-ui, sans-serif;
+  --plain-title-family: var(--plain-family);
+  --plain-weight: 400;
+  --plain-bold: 700;
 }
 
 @layer base {
   body {
     background-color: var(--plain-ground);
     color: var(--plain-ink);
-    font-family: system-ui, sans-serif;
+    font-family: var(--plain-family);
     font-size: var(--plain-text);
+    font-weight: var(--plain-weight);
     line-height: var(--plain-lead);
     overflow-wrap: break-word;
   }
@@ -70,7 +76,16 @@
   fieldset {
     min-inline-size: 0;
   }
-  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, dd, td) > * + *, :where(div:not([class])) > * + :where(p, ul, ol, dl, pre, blockquote, figure, table) {
+  button, [type=submit], legend, nav a {
+    max-width: 100%;
+  }
+  dialog {
+    max-width: calc(100% - calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)));
+  }
+  nav li {
+    min-width: 0;
+  }
+  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, dd, td, dialog, address, section > header, article > header) > * + *, :where(div:not([class])) > * + :where(p, ul, ol, dl, pre, blockquote, figure, table) {
     margin-block-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
   }
   :where(dd) + :where(dt) {
@@ -83,27 +98,35 @@
     margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 2);
   }
   h1 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
     font-size: calc(var(--plain-text) * pow(var(--plain-step), 3));
-    font-weight: 700;
+    font-weight: var(--plain-bold);
     line-height: calc(var(--plain-lead) * 0.85);
   }
   h2 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
     font-size: calc(var(--plain-text) * pow(var(--plain-step), 2));
-    font-weight: 700;
+    font-weight: var(--plain-bold);
     line-height: calc(var(--plain-lead) * 0.85);
   }
   h3 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
     font-size: calc(var(--plain-text) * pow(var(--plain-step), 1));
-    font-weight: 700;
+    font-weight: var(--plain-bold);
     line-height: calc(var(--plain-lead) * 0.85);
   }
   h4, h5, h6 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
     font-size: var(--plain-text);
-    font-weight: 700;
+    font-weight: var(--plain-bold);
     line-height: calc(var(--plain-lead) * 0.85);
   }
   h5, h6 {
-    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+    opacity: 0.8;
   }
   p, li, dd, blockquote, figcaption {
     max-width: calc(var(--plain-text) * 40);
@@ -112,7 +135,7 @@
     color: var(--plain-key);
   }
   strong, b, dt, th, label, legend, summary {
-    font-weight: 700;
+    font-weight: var(--plain-bold);
   }
   small, figcaption {
     font-size: calc(var(--plain-text) * 0.9);
@@ -172,7 +195,7 @@
     border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
     text-align: center;
     padding: 0.55em 1.5em;
-    font-weight: 700;
+    font-weight: var(--plain-bold);
     transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
     transition-duration: var(--plain-time);
   }
@@ -213,6 +236,7 @@
     border-width: calc(var(--plain-text) / 16);
     border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
     padding: 0.55em 0.75em;
+    font-weight: var(--plain-weight);
   }
   input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]):is(:disabled, [aria-disabled=true]), select:is(:disabled, [aria-disabled=true]), textarea:is(:disabled, [aria-disabled=true]) {
     background-color: color-mix(in oklab, var(--plain-ink) 5%, var(--plain-ground));
@@ -227,10 +251,10 @@
   select:not([multiple], [size]) {
     block-size: calc(1em * var(--plain-lead) + 1.1em + calc(var(--plain-text) / 16) * 2);
   }
-  :where(p, div):not([class]) > button {
+  :where(p, div):not([class]) > :is(button, [type=submit], [type=button], [type=reset]) {
     margin-block: 0.25em;
   }
-  :where(p, div):not([class]) > button:has(+ button) {
+  :where(p, div):not([class]) > :is(button, [type=submit], [type=button], [type=reset]):has(+ :is(button, input)) {
     margin-inline-end: 0.5em;
   }
   [type=checkbox], [type=radio], [type=range], progress {
@@ -246,7 +270,7 @@
   }
   label:has(> [type=checkbox], > [type=radio]) {
     display: block;
-    font-weight: inherit;
+    font-weight: var(--plain-weight);
   }
   body > main {
     max-width: calc(var(--plain-text) * 60);
@@ -286,20 +310,29 @@
 }
 .cards {
   display: grid;
-  gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--plain-text) * 15)), 1fr));
+  gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
-.cards > * {
+:where(.cards) > * {
+  margin-block: 0;
+}
+
+:where(.cards):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+:where(.cards) > * {
   max-width: none;
-  margin: 0;
 }
+
 .cards > * {
   background-color: var(--plain-ground);
   color: var(--plain-ink);
   border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
   border-style: solid;
   border-width: calc(var(--plain-text) / 16);
-  border-radius: calc((var(--plain-text) * var(--plain-round) / 4) * 2);
+  border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
   padding: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
 }
 
@@ -312,7 +345,7 @@
   border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
   text-align: center;
   padding: 0.55em 1.5em;
-  font-weight: 700;
+  font-weight: var(--plain-bold);
   transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
   transition-duration: var(--plain-time);
 }

@@ -14,10 +14,13 @@ $line: $thin solid;
   :is(img, video)[height]:not([width]) { object-fit: contain; }
   iframe, embed, object, input { max-width: 100%; }
   fieldset { min-inline-size: 0; }
+  button, [type="submit"], legend, nav a { max-width: 100%; }
+  dialog { max-width: calc(100% - #{$one}); }
+  nav li { min-width: 0; }
 
   // 流れ。続くものの間は1行、見出しの後は半分、章の前は2行
   // クラスのあるdivには当てない。サイトが横に並べているかもしれないため。文章を入れるなら flow を使う
-  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, dd, td) > * + *, :where(div:not([class])) > * + :where(p, ul, ol, dl, pre, blockquote, figure, table) { margin-block-start: $one; }
+  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, dd, td, dialog, address, section > header, article > header) > * + *, :where(div:not([class])) > * + :where(p, ul, ol, dl, pre, blockquote, figure, table) { margin-block-start: $one; }
   :where(dd) + :where(dt) { margin-block-start: calc(#{$one} / 2); }
   :where(h1, h2, h3, h4, h5, h6) + * { margin-block-start: calc(#{$one} / 2); }
   :where(main, section, article) > * + h2 { margin-block-start: calc(#{$one} * 2); }
@@ -26,10 +29,10 @@ $line: $thin solid;
   h2 { @include plain.apply(plain.heading(2)); }
   h3 { @include plain.apply(plain.heading(1)); }
   h4, h5, h6 { @include plain.apply(plain.heading(0)); }
-  h5, h6 { color: plain.ink(.72); }
+  h5, h6 { opacity: .8; }
   p, li, dd, blockquote, figcaption { max-width: plain.chars(40); }
   a { color: var(--plain-key); }
-  strong, b, dt, th, label, legend, summary { font-weight: 700; }
+  strong, b, dt, th, label, legend, summary { font-weight: var(--plain-bold); }
   small, figcaption { font-size: plain.chars(.9); }
   figcaption, small { color: plain.ink(.72); }
   blockquote { border-inline-start: calc(#{$thin} * 3) solid plain.ink(.2); padding-inline-start: $one; }
@@ -50,11 +53,11 @@ $line: $thin solid;
     @include plain.apply(plain.$field); display: block; width: 100%; max-width: plain.chars(25);
   }
   select:not([multiple], [size]) { block-size: calc(1em * var(--plain-lead) + 1.1em + #{$thin} * 2); }  // ほかの欄と同じ高さ
-  :where(p, div):not([class]) > button { margin-block: .25em; &:has(+ button) { margin-inline-end: .5em; } }  // 折り返しても、ボタンどうしが触れない
+  :where(p, div):not([class]) > :is(button, [type="submit"], [type="button"], [type="reset"]) { margin-block: .25em; &:has(+ :is(button, input)) { margin-inline-end: .5em; } }  // 折り返しても、ボタンどうしが触れない
   [type="checkbox"], [type="radio"], [type="range"], progress { accent-color: var(--plain-key); }
   [type="range"] { min-block-size: plain.chars(1.5); }
   [type="checkbox"], [type="radio"] { inline-size: 1.25em; block-size: 1.25em; vertical-align: -.25em; }
-  label:has(> [type="checkbox"], > [type="radio"]) { display: block; font-weight: inherit; }
+  label:has(> [type="checkbox"], > [type="radio"]) { display: block; font-weight: var(--plain-weight); }
 
   // ページの骨組み。上に名前と案内、中央に本文、下に補足
   body > main { max-width: plain.chars(60); margin-inline: auto; @include plain.apply((space: (inside: 2 1))); }
@@ -66,8 +69,20 @@ $line: $thin solid;
   nav a { display: inline-block; padding-block: .25em; }
 }
 
-// 並べるもの。入るだけ横に並び、狭ければ縦になる
-@mixin cards($min: 15) { display: grid; gap: $one; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{plain.chars($min)}), 1fr)); > * { max-width: none; margin: 0; } }
-
+// 並べ方。間は space.between で決まり、中のものが持つ余白は消す。サイトの規則のほうが強い
+@mixin -children { @at-root :where(#{&}) > * { margin-block: 0; } @at-root :where(#{&}):where(ul, ol) { list-style: none; padding: 0; } }
+@mixin stack($between: .5) { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); @include plain.apply((space: (between: $between))); @include -children; }  // 縦に積む
+@mixin row($between: .5) { display: flex; flex-wrap: wrap; align-items: center; @include plain.apply((space: (between: $between))); @include -children; }  // 横に並べ、入らなければ折り返す
+@mixin cards($min: 15, $between: 1) {  // 入るだけ横に並べ、狭ければ縦になる。$min は1つの最小の幅（字）
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, #{plain.chars($min)}), 1fr));
+  @include plain.apply((space: (between: $between))); @include -children; @at-root :where(#{&}) > * { max-width: none; }
+}
+@mixin beside($main: 30, $between: 1.5) {  // 主と副を横に並べる。主が $main 字より狭くなるなら、縦に積む
+  @include row($between); @at-root :where(#{&}) > * { flex: 1 1 #{plain.chars($main * .6)}; min-width: 0; } @at-root :where(#{&}) > :first-child { flex: 999 1 min(100%, #{plain.chars($main)}); }
+}
 // 文章の流れ。クラスのあるdivに文章を入れるときに使う
-@mixin flow { > * + * { margin-block-start: $one; } > :is(h1, h2, h3, h4, h5, h6) + * { margin-block-start: calc(#{$one} / 2); } }
+@mixin flow { @at-root :where(#{&}) > * + * { margin-block-start: $one; } @at-root :where(#{&}) > :where(h1, h2, h3, h4, h5, h6) + * { margin-block-start: calc(#{$one} / 2); } @at-root :where(#{&}) > * + :where(h2) { margin-block-start: calc(#{$one} * 2); } }
+
+// 帯：画面の端まで届く区切り。中身は $width 字の幅に収める。帯を並べる側（main）には bands を付ける
+@mixin bands { @include plain.room; max-width: none; padding: 0; @include -children; }
+@mixin band($width: 60, $inside: 3) { @include plain.room; @include plain.apply((space: (inside: $inside))); padding-inline: max(#{$one}, (100% - #{plain.chars($width)}) / 2); }

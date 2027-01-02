@@ -64,9 +64,12 @@
   @return -steps($n, text-size);
 }
 
+@function -maybe-step($n) { @if $n == null { @return null; } @return step($n); }
+// $step may be given by when().
 @function text($family: null, $step: null, $weight: null, $leading: null, $tracking: null) {
   $size: null;
-  @if $step != null { $size: step($step); }
+  @if contract.is-choice($step) { $size: widths.when(list.nth($step, 2), step(list.nth($step, 3)), -maybe-step(list.nth($step, 4))); }
+  @else if $step != null { $size: step($step); }
   @return -given((family: $family, size: $size, weight: $weight, leading: $leading, tracking: $tracking));
 }
 
@@ -99,6 +102,7 @@
   text-align: map.get($m, align);
   @if map.get($m, space, outside) != null { margin: -space(map.get($m, space, outside)); }
   @if map.get($m, space, inside) != null { padding: -space(map.get($m, space, inside)); }
+  @if map.get($m, space, between) != null { gap: -space(map.get($m, space, between)); }
   font-family: map.get($m, text, family);
   font-size: map.get($m, text, size);
   font-weight: map.get($m, text, weight);
@@ -112,7 +116,7 @@
 $-timed: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
 $-more: (
   shape: (line: border-width, radius: border-radius, ratio: aspect-ratio),
-  space: (outside: margin, inside: padding),
+  space: (outside: margin, inside: padding, between: gap),
   text: (size: font-size, weight: font-weight, leading: line-height, tracking: letter-spacing),
 );
 @function -timed($m) {

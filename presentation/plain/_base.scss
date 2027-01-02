@@ -1,5 +1,5 @@
 // 無難：サイトが何も決めていないときのPresentation。CSS Coreの契約の外にあり、差し替えられる。
-// 起点は9つ。ほかの数は、すべて起点の何倍かで書く。値の根拠は README.md。
+// 数は、すべて起点の何倍かか、色の混ぜ具合で書く。値の根拠は README.md。
 @use 'sass:map';
 @use 'sass:math';
 @use 'sass:meta';
@@ -24,24 +24,42 @@ $time: 1 !default;     // 動きの時間
 $ink: #1a1a1a !default;     // 文字
 $ground: white !default;    // 地
 $key: #165e83 !default;     // キーカラー（藍色、Web流通値）
+$title: null !default;      // 見出し。決めなければ文字と同じ
+$family: (system-ui, sans-serif) !default;  // 書体
+$title-family: null !default;               // 見出しの書体。決めなければ本文と同じ
+$weight: 400 !default;      // 本文の太さ
+$bold: 700 !default;        // 見出し、ボタン、強調の太さ
 
 @function -checked() {
   @each $name, $v in (text: $text, step: $step, lead: $lead, space: $space, round: $round, time: $time) {
     @if meta.type-of($v) != number or not math.is-unitless($v) or $v < 0 { @error 'CSS Core: plain の $#{$name} は「無難の何倍か」を表す0以上の数です。#{meta.inspect($v)} は使えません。'; }
   }
-  @each $name, $v in (ink: $ink, ground: $ground, key: $key) {
-    @if meta.type-of($v) != color and not contract.reference($v) { @error 'CSS Core: plain の $#{$name} は色です。#{meta.inspect($v)} は使えません。'; }
+  @each $name, $v in (weight: $weight, bold: $bold) { $_: core.style((text: (weight: $v))); }
+  @return -colors((ink: $ink, ground: $ground, key: $key, title: $title));
+}
+@function -colors($colors) {
+  @each $name, $v in $colors {
+    @if $v != null and meta.type-of($v) != color and not contract.reference($v) { @error 'CSS Core: plain の $#{$name} は色です。#{meta.inspect($v)} は使えません。'; }
   }
-  @return true;
+  @return $colors;
 }
 $-ok: -checked();
 
 // 起点。ブラウザの中で変えても、全体がついてくる。
 @mixin origins {
   --plain-text: #{$text * 1rem}; --plain-step: #{math.div(math.round(math.pow(1.25, $step) * 10000), 10000)}; --plain-lead: #{1.7 * $lead}; --plain-space: #{$space}; --plain-round: #{$round}; --plain-time: #{$time * .2s};
-  --plain-ink: #{$ink}; --plain-ground: #{$ground}; --plain-key: #{$key};
+  --plain-ink: #{$ink}; --plain-ground: #{$ground}; --plain-key: #{$key}; --plain-title: #{$title or var(--plain-ink)};
+  --plain-family: #{meta.inspect($family)}; --plain-title-family: #{meta.inspect($title-family or var(--plain-family))}; --plain-weight: #{$weight}; --plain-bold: #{$bold};
 }
 
+// 場：地の色を変えると、中の文字、線、リンク、カード、ボタンの色がついてくる。文字だけを決めたら、リンクとボタンも同じ色になる。
+// 地だけを決めたら、ほかは外側のまま
+@mixin field($ground: null, $ink: null, $key: null, $title: null) {
+  @each $name, $color in -colors((ground: $ground, ink: $ink, key: $key or $ink, title: $title or $ink)) {
+    @if $color != null { --plain-#{$name}: #{$color}; }
+  }
+  @include core.apply((coloring: (fill: var(--plain-ground), text: var(--plain-ink))));
+}
 
 // 色は、起点の色を混ぜて作る。$n は 0（地）から 1（文字）まで。
 @function ink($n) { @return color-mix(in oklab, var(--plain-ink) #{math.percentage($n)}, var(--plain-ground)); }
@@ -49,14 +67,15 @@ $-ok: -checked();
 
 $page: core.style((
   coloring: core.coloring($fill: var(--plain-ground), $text: var(--plain-ink)),
-  text: map.merge(core.text($family: (system-ui, sans-serif), $step: 0), (leading: var(--plain-lead))),
+  text: map.merge(core.text($family: var(--plain-family), $step: 0, $weight: var(--plain-weight)), (leading: var(--plain-lead))),
 ));
-@function heading($step) { @return core.style((text: map.merge(core.text($step: $step, $weight: 700), (leading: calc(var(--plain-lead) * .85))))); }
+@function heading($step) { @return core.style((coloring: (text: var(--plain-title)), text: map.merge(core.text($family: var(--plain-title-family), $step: $step, $weight: var(--plain-bold)), (leading: calc(var(--plain-lead) * .85))))); }
 
+$box: (radius: 1, line: 1);  // 四角。どの四角も、角と線はこれを使う
 $control: .55em 1.5em;  // 押せる高さを文字から決める
 $button: core.style((
   coloring: core.coloring($fill: var(--plain-key), $text: var(--plain-ground), $line: var(--plain-key)),
-  text: (weight: 700), shape: (radius: 1, line: 1), align: center, space: (inside: $control),
+  text: (weight: var(--plain-bold)), shape: $box, align: center, space: (inside: $control),
   time: (duration: 1),
   hover: (coloring: (fill: key(.8, ink))),
   press: (time: (duration: .5), motion: (y: .05)),
@@ -68,10 +87,10 @@ $button-quiet: core.style($button, (
 ));
 $card: core.style((
   coloring: core.coloring($fill: var(--plain-ground), $text: var(--plain-ink), $line: ink(.2)),
-  shape: (radius: 2, line: 1), space: (inside: 1),
+  shape: $box, space: (inside: 1),
 ));
 $field: core.style((
   coloring: core.coloring($fill: var(--plain-ground), $text: var(--plain-ink), $line: ink(.6)),
-  shape: (radius: 1, line: 1), space: (inside: .55em .75em),
+  text: (weight: var(--plain-weight)), shape: $box, space: (inside: .55em .75em),
   disabled: (coloring: (fill: ink(.05), text: ink(.72), line: ink(.2))),
 ));

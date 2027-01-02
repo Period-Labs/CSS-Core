@@ -1,0 +1,30 @@
+// よる市：にぎやか。段差を大きく、角を丸く、場ごとに色を変える。
+@use 'sass:list';
+@use '../../presentation/plain' as plain with (
+  $step: 1.7, $round: 6, $space: 1.1, $time: 1,
+  $ink: #003b36, $ground: #fff6e0, $key: #b8003f,
+  $family: ('M PLUS Rounded 1c', sans-serif), $title-family: ('Dela Gothic One', sans-serif), $weight: 500, $bold: 800
+);
+$night: #003b36;
+$pink: #ff8fab;
+$gold: #f8b500;
+$colors: ($gold, $pink, #8fd3c8, #ffffff);
+
+main { @include plain.bands; }
+section { @include plain.band(56, plain.when(plain.room-below(40em), 1.8, 3)); }
+:is(h1, h2, h3) { font-weight: 400; }
+section > h2 { margin-block-end: plain.chars(1.5); }
+
+.hero {
+  @include plain.field($night, white, $gold, $gold); text-align: center; > * { margin-inline: auto; }
+  h1 { @include plain.apply(plain.heading(plain.when(plain.room-below(40em), 4, 5.4)), (text: (leading: 1.1))); font-weight: 400; margin-block: .1em; }
+  .when { @include plain.apply(plain.heading(plain.when(plain.room-below(40em), 1, 2))); color: $pink; font-weight: 400; small { font-size: .6em; color: inherit; } }
+  svg { width: 100%; margin-block-start: plain.chars(2); }
+}
+.go { display: inline-block; margin-block-start: plain.chars(1.5); text-decoration: none; @include plain.apply(plain.$button, (coloring: (text: $night), hover: (motion: (y: -.1, rotate: -2deg), coloring: (fill: $pink)))); }
+.stalls ul { @include plain.cards(12, .6); }
+.stalls li { @include plain.stack(.3); align-content: start; @include plain.apply(plain.$card, (shape: (line: 0), time: (duration: 1.5), hover: (motion: (rotate: -1.5deg, y: -.2)))); b { margin-block-start: auto; }
+  @each $c in $colors { &:nth-child(#{list.index($colors, $c)}) { @include plain.field($c); } } }
+.stage { @include plain.field($pink); table { display: table; width: 100%; max-width: none; } th, td { @include plain.apply(plain.heading(1)); font-weight: 400; } th { width: 5em; } }
+.faq details { @include plain.field(white); @include plain.apply(plain.$card, (shape: (line: 0), space: (inside: .6 1))); } .faq div { @include plain.stack(.5); } summary { cursor: pointer; }
+footer { @include plain.field($night, white); }

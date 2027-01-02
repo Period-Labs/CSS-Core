@@ -1,0 +1,585 @@
+@charset "UTF-8";
+/* CSS Core 0.2.0-draft, reset — reference implementation of contract css-core/0.2. Optional: no other layer needs it (CC-12).
+ * Removes browser defaults only. It decides no look.
+ * With Tailwind, use this or Preflight, not both. */
+/* The order of strength (CC-16). Each file states it, so that the files may load in any order. */
+@layer reset, base, components, css-core, utilities;
+@layer reset {
+  *, ::before, ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  a {
+    color: inherit;
+  }
+  img, svg, video, canvas {
+    display: block;
+    max-width: 100%;
+  }
+  button, input, select, textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: transparent;
+    border-radius: 0;
+  }
+}
+:root {
+  --plain-text: 1rem;
+  --plain-step: 1.4613;
+  --plain-lead: 1.7;
+  --plain-space: 1.1;
+  --plain-round: 6;
+  --plain-time: 0.2s;
+  --plain-ink: #003b36;
+  --plain-ground: #fff6e0;
+  --plain-key: #b8003f;
+  --plain-title: var(--plain-ink);
+  --plain-family: "M PLUS Rounded 1c", sans-serif;
+  --plain-title-family: "Dela Gothic One", sans-serif;
+  --plain-weight: 500;
+  --plain-bold: 800;
+}
+
+@layer base {
+  body {
+    background-color: var(--plain-ground);
+    color: var(--plain-ink);
+    font-family: var(--plain-family);
+    font-size: var(--plain-text);
+    font-weight: var(--plain-weight);
+    line-height: var(--plain-lead);
+    overflow-wrap: break-word;
+  }
+  :is(img, video)[width] {
+    height: auto;
+  }
+  :is(img, video)[height]:not([width]) {
+    object-fit: contain;
+  }
+  iframe, embed, object, input {
+    max-width: 100%;
+  }
+  fieldset {
+    min-inline-size: 0;
+  }
+  button, [type=submit], legend, nav a {
+    max-width: 100%;
+  }
+  dialog {
+    max-width: calc(100% - calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)));
+  }
+  nav li {
+    min-width: 0;
+  }
+  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, dd, td, dialog, address, section > header, article > header) > * + *, :where(div:not([class])) > * + :where(p, ul, ol, dl, pre, blockquote, figure, table) {
+    margin-block-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  :where(dd) + :where(dt) {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2);
+  }
+  :where(h1, h2, h3, h4, h5, h6) + * {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2);
+  }
+  :where(main, section, article) > * + h2 {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 2);
+  }
+  h1 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 3));
+    font-weight: var(--plain-bold);
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h2 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 2));
+    font-weight: var(--plain-bold);
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h3 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 1));
+    font-weight: var(--plain-bold);
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h4, h5, h6 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
+    font-size: var(--plain-text);
+    font-weight: var(--plain-bold);
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h5, h6 {
+    opacity: 0.8;
+  }
+  p, li, dd, blockquote, figcaption {
+    max-width: calc(var(--plain-text) * 40);
+  }
+  a {
+    color: var(--plain-key);
+  }
+  strong, b, dt, th, label, legend, summary {
+    font-weight: var(--plain-bold);
+  }
+  small, figcaption {
+    font-size: calc(var(--plain-text) * 0.9);
+  }
+  figcaption, small {
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  }
+  blockquote {
+    border-inline-start: calc(calc(var(--plain-text) / 16) * 3) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    padding-inline-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  main :where(ul, ol):not([class]) {
+    padding-inline-start: 1.5em;
+  }
+  main :where(ul):not([class]) {
+    list-style: disc;
+  }
+  main :where(ol):not([class]) {
+    list-style: decimal;
+  }
+  :where(li) + li {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 4);
+  }
+  table {
+    border-collapse: collapse;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  th, td {
+    text-align: start;
+    vertical-align: top;
+    border-block-end: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3) calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5) calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3) 0;
+  }
+  hr {
+    color: inherit;
+    border-block-start: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  code, kbd, samp, pre {
+    font-family: ui-monospace, monospace;
+  }
+  pre {
+    overflow-x: auto;
+    background-color: color-mix(in oklab, var(--plain-ink) 5%, var(--plain-ground));
+    color: var(--plain-ink);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5);
+  }
+  button, [type=button], [type=submit], [type=reset] {
+    background-color: var(--plain-key);
+    color: var(--plain-ground);
+    border-color: var(--plain-key);
+    border-style: solid;
+    border-width: calc(var(--plain-text) / 16);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    text-align: center;
+    padding: 0.55em 1.5em;
+    font-weight: var(--plain-bold);
+    transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+    transition-duration: var(--plain-time);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button, [type=button], [type=submit], [type=reset] {
+      transition-property: none;
+    }
+  }
+  @media (hover: hover) {
+    button:where(:not(:disabled, [aria-disabled=true])):hover, [type=button]:where(:not(:disabled, [aria-disabled=true])):hover, [type=submit]:where(:not(:disabled, [aria-disabled=true])):hover, [type=reset]:where(:not(:disabled, [aria-disabled=true])):hover {
+      background-color: color-mix(in oklab, var(--plain-key) 80%, var(--plain-ink));
+    }
+  }
+  button:where(:not(:disabled, [aria-disabled=true])):active, [type=button]:where(:not(:disabled, [aria-disabled=true])):active, [type=submit]:where(:not(:disabled, [aria-disabled=true])):active, [type=reset]:where(:not(:disabled, [aria-disabled=true])):active {
+    transition-duration: calc(var(--plain-time) * 0.5);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button:where(:not(:disabled, [aria-disabled=true])):active, [type=button]:where(:not(:disabled, [aria-disabled=true])):active, [type=submit]:where(:not(:disabled, [aria-disabled=true])):active, [type=reset]:where(:not(:disabled, [aria-disabled=true])):active {
+      translate: 0 calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.05);
+    }
+  }
+  button:is(:disabled, [aria-disabled=true]), [type=button]:is(:disabled, [aria-disabled=true]), [type=submit]:is(:disabled, [aria-disabled=true]), [type=reset]:is(:disabled, [aria-disabled=true]) {
+    background-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+    border-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+  }
+  button, [type=button], [type=submit], [type=reset] {
+    cursor: pointer;
+  }
+  button:is(:disabled, [aria-disabled=true]), [type=button]:is(:disabled, [aria-disabled=true]), [type=submit]:is(:disabled, [aria-disabled=true]), [type=reset]:is(:disabled, [aria-disabled=true]) {
+    cursor: default;
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]), select, textarea {
+    background-color: var(--plain-ground);
+    color: var(--plain-ink);
+    border-color: color-mix(in oklab, var(--plain-ink) 60%, var(--plain-ground));
+    border-style: solid;
+    border-width: calc(var(--plain-text) / 16);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    padding: 0.55em 0.75em;
+    font-weight: var(--plain-weight);
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]):is(:disabled, [aria-disabled=true]), select:is(:disabled, [aria-disabled=true]), textarea:is(:disabled, [aria-disabled=true]) {
+    background-color: color-mix(in oklab, var(--plain-ink) 5%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+    border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]), select, textarea {
+    display: block;
+    width: 100%;
+    max-width: calc(var(--plain-text) * 25);
+  }
+  select:not([multiple], [size]) {
+    block-size: calc(1em * var(--plain-lead) + 1.1em + calc(var(--plain-text) / 16) * 2);
+  }
+  :where(p, div):not([class]) > :is(button, [type=submit], [type=button], [type=reset]) {
+    margin-block: 0.25em;
+  }
+  :where(p, div):not([class]) > :is(button, [type=submit], [type=button], [type=reset]):has(+ :is(button, input)) {
+    margin-inline-end: 0.5em;
+  }
+  [type=checkbox], [type=radio], [type=range], progress {
+    accent-color: var(--plain-key);
+  }
+  [type=range] {
+    min-block-size: calc(var(--plain-text) * 1.5);
+  }
+  [type=checkbox], [type=radio] {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    vertical-align: -0.25em;
+  }
+  label:has(> [type=checkbox], > [type=radio]) {
+    display: block;
+    font-weight: var(--plain-weight);
+  }
+  body > main {
+    max-width: calc(var(--plain-text) * 60);
+    margin-inline: auto;
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 2) calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  body > :is(header, footer) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2) max(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)), (100% - calc(var(--plain-text) * 60)) / 2 + calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)));
+  }
+  body > :is(header, footer) > * {
+    min-width: 0;
+  }
+  body > header {
+    border-block-end: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  body > footer {
+    border-block-start: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  nav li + li {
+    margin: 0;
+  }
+  nav a {
+    display: inline-block;
+    padding-block: 0.25em;
+  }
+}
+main {
+  container-type: inline-size;
+  max-width: none;
+  padding: 0;
+}
+:where(main) > * {
+  margin-block: 0;
+}
+
+:where(main):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+section {
+  container-type: inline-size;
+  padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 3);
+}
+@container (width < 40em) {
+  section {
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 1.8);
+  }
+}
+section {
+  padding-inline: max(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)), (100% - calc(var(--plain-text) * 56)) / 2);
+}
+
+:is(h1, h2, h3) {
+  font-weight: 400;
+}
+
+section > h2 {
+  margin-block-end: calc(var(--plain-text) * 1.5);
+}
+
+.hero {
+  --plain-ground: #003b36;
+  --plain-ink: white;
+  --plain-key: #f8b500;
+  --plain-title: #f8b500;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  text-align: center;
+}
+.hero > * {
+  margin-inline: auto;
+}
+.hero h1 {
+  color: var(--plain-title);
+  font-family: var(--plain-title-family);
+  font-size: calc(var(--plain-text) * pow(var(--plain-step), 5.4));
+  font-weight: var(--plain-bold);
+  line-height: 1.1;
+}
+@container (width < 40em) {
+  .hero h1 {
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 4));
+  }
+}
+.hero h1 {
+  font-weight: 400;
+  margin-block: 0.1em;
+}
+.hero .when {
+  color: var(--plain-title);
+  font-family: var(--plain-title-family);
+  font-size: calc(var(--plain-text) * pow(var(--plain-step), 2));
+  font-weight: var(--plain-bold);
+  line-height: calc(var(--plain-lead) * 0.85);
+}
+@container (width < 40em) {
+  .hero .when {
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 1));
+  }
+}
+.hero .when {
+  color: #ff8fab;
+  font-weight: 400;
+}
+.hero .when small {
+  font-size: 0.6em;
+  color: inherit;
+}
+.hero svg {
+  width: 100%;
+  margin-block-start: calc(var(--plain-text) * 2);
+}
+
+.go {
+  display: inline-block;
+  margin-block-start: calc(var(--plain-text) * 1.5);
+  text-decoration: none;
+  background-color: var(--plain-key);
+  color: #003b36;
+  border-color: var(--plain-key);
+  border-style: solid;
+  border-width: calc(var(--plain-text) / 16);
+  border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+  text-align: center;
+  padding: 0.55em 1.5em;
+  font-weight: var(--plain-bold);
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: var(--plain-time);
+}
+@media (prefers-reduced-motion: reduce) {
+  .go {
+    transition-property: none;
+  }
+}
+@media (hover: hover) {
+  .go:where(:not(:disabled, [aria-disabled=true])):hover {
+    background-color: #ff8fab;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .go:where(:not(:disabled, [aria-disabled=true])):hover {
+    translate: 0 calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * -0.1);
+    rotate: -2deg;
+  }
+}
+.go:where(:not(:disabled, [aria-disabled=true])):active {
+  transition-duration: calc(var(--plain-time) * 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .go:where(:not(:disabled, [aria-disabled=true])):active {
+    translate: 0 calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.05);
+  }
+}
+.go:is(:disabled, [aria-disabled=true]) {
+  background-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+  color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  border-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+}
+.stalls ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--plain-text) * 12)), 1fr));
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.6);
+}
+:where(.stalls ul) > * {
+  margin-block: 0;
+}
+
+:where(.stalls ul):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+:where(.stalls ul) > * {
+  max-width: none;
+}
+
+.stalls li {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3);
+}
+:where(.stalls li) > * {
+  margin-block: 0;
+}
+
+:where(.stalls li):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+.stalls li {
+  align-content: start;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  border-style: solid;
+  border-width: 0;
+  border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+  padding: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: calc(var(--plain-time) * 1.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stalls li {
+    transition-property: none;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .stalls li:where(:not(:disabled, [aria-disabled=true])):hover {
+    translate: 0 calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * -0.2);
+    rotate: -1.5deg;
+  }
+}
+.stalls li b {
+  margin-block-start: auto;
+}
+.stalls li:nth-child(1) {
+  --plain-ground: #f8b500;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+}
+.stalls li:nth-child(2) {
+  --plain-ground: #ff8fab;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+}
+.stalls li:nth-child(3) {
+  --plain-ground: #8fd3c8;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+}
+.stalls li:nth-child(4) {
+  --plain-ground: #ffffff;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+}
+
+.stage {
+  --plain-ground: #ff8fab;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+}
+.stage table {
+  display: table;
+  width: 100%;
+  max-width: none;
+}
+.stage th, .stage td {
+  color: var(--plain-title);
+  font-family: var(--plain-title-family);
+  font-size: calc(var(--plain-text) * pow(var(--plain-step), 1));
+  font-weight: var(--plain-bold);
+  line-height: calc(var(--plain-lead) * 0.85);
+  font-weight: 400;
+}
+.stage th {
+  width: 5em;
+}
+
+.faq details {
+  --plain-ground: white;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  border-style: solid;
+  border-width: 0;
+  border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+  padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.6) calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+}
+
+.faq div {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5);
+}
+:where(.faq div) > * {
+  margin-block: 0;
+}
+
+:where(.faq div):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+summary {
+  cursor: pointer;
+}
+
+footer {
+  --plain-ground: #003b36;
+  --plain-ink: white;
+  --plain-key: white;
+  --plain-title: white;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+}

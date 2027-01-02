@@ -1,0 +1,24 @@
+// 受付台帳：道具。文字と余白を詰め、状態だけに色を使う。動きは一瞬。
+@use '../../presentation/plain' as plain with (
+  $text: .875, $lead: .88, $space: .7, $step: .7, $time: .5,
+  $ink: #1c2126, $key: #1f5fae, $family: ('IBM Plex Sans JP', sans-serif), $bold: 600
+);
+$states: (now: #1f5fae, wait: #6b5200, late: #b3261e, done: #2c6e49);
+
+body { @include plain.field(#f3f5f7); }
+body > header { @include plain.field(#1c2b39, white); a { text-decoration: none; padding-inline: .5em; } [aria-current] { font-weight: var(--plain-bold); border-block-end: .2em solid; } }
+body > main, body > :is(header, footer) { max-width: none; padding-inline: plain.chars(1.5); }
+body > main { @include plain.stack(1); padding-block: plain.chars(1.25); }
+
+.top { @include plain.row(.5 1); justify-content: space-between; }
+.quiet { @include plain.apply(plain.$button-quiet); }
+.sum { @include plain.cards(9, .5); > div { @include plain.field(white); @include plain.apply(plain.$card, (space: (inside: .5 .8))); } dt { color: plain.ink(.75); font-weight: var(--plain-weight); } dd { @include plain.apply(plain.heading(4)); margin: 0; } }
+.work { @include plain.beside(44, 1); align-items: start; > * { @include plain.field(white); @include plain.apply(plain.$card, (space: (inside: .8))); } }
+.ledger { @include plain.room; @include plain.stack(.8); table { width: 100%; @include plain.room-above(44em) { display: table; } } .filter { @include plain.row(.5 1); label { @include plain.row(.3); } :is(input, select) { width: auto; } } }
+table { white-space: nowrap; font-variant-numeric: tabular-nums; }
+thead th { color: plain.ink(.75); }
+td, th { padding: plain.chars(.5); }
+tbody tr { @include plain.apply((time: (duration: 1), hover: (coloring: (fill: plain.ink(.05))))); &[aria-selected="true"] { background: plain.key(.1); } }
+[data-state] { font-weight: var(--plain-bold); }
+@each $name, $color in $states { [data-state="#{$name}"] { color: $color; &::before { content: '●'; margin-inline-end: .3em; } } }
+aside { @include plain.stack(.8); dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1em; dd { margin: 0; } } form { @include plain.stack(.6); } :is(select, textarea) { max-width: none; } }

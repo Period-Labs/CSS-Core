@@ -24,7 +24,7 @@ CSS Core decides no look, so a page that uses only CSS Core is bare text. A site
 
 ## Decision
 
-A plain Presentation is supplied beside the contract. Every number in it is a multiple of nine origins, and a site writes only how it differs from plain. A tone is such a difference.
+A plain Presentation is supplied beside the contract. Every number in it is a multiple of an origin or a share in a mix of colors, and a site writes only how it differs from plain. A tone is such a difference.
 
 For this, a number without a unit counts what the site has decided in every place where it can: corners, lines, time and movement, as it already did for space.
 

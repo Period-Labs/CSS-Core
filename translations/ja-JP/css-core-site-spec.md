@@ -10,7 +10,7 @@ canonical_updated_at: 2027-01-02
 
 正本は英語版（`docs/css-core-site-spec.md`）です。
 
-契約バージョン：`css-core/0.4`（draft）
+契約バージョン：`css-core/0.5`（draft）
 
 ## Purpose（目的）
 
@@ -54,6 +54,7 @@ button { @include base.apply(base.$button); }
 | `align` | `start`、`center`、`end` | `text-align` |
 | `space.outside` | 長さ、%、段、`auto`を1〜4個。負も可 | `margin` |
 | `space.inside` | 長さ、%、段を1〜4個。0以上 | `padding` |
+| `space.between` | 長さ、%、段を1〜2個。0以上 | `gap` |
 | `effect.shadow` | 任意 | `box-shadow` |
 | `effect.surface` | 任意 | `background-image` |
 | `time.duration` | 0以上の時間か段 | `transition-duration` |
@@ -100,7 +101,7 @@ button { @include base.apply(base.$button); }
 | `apply(スタイル...)` | ミックスイン。スタイルを合成し、書いた場所のセレクターに出力する |
 | `style(スタイル...)` | 合成して検査した1つのスタイル |
 | `coloring($fill, $text, $line)` | `coloring`の値。どれも省ける |
-| `text($family, $step, $weight, $leading, $tracking)` | `text`の値。大きさは段階で指定する |
+| `text($family, $step, $weight, $leading, $tracking)` | `text`の値。大きさは段階で指定する。段階は`when()`でも書ける |
 | `step($n)` | 段階*n*の文字の大きさ |
 | `chars($n)` | `$text-size`の*n*倍。段階0の全角文字*n*個分の幅 |
 
@@ -168,7 +169,7 @@ button { @include base.apply(base.$button); }
 
 **道具**：自分の見た目を持たず、必要な値は使う側から受け取ります。`center-block`、`center-inside`、`wrapped-image`、`marker`、`edged-text`があります。
 
-**無難**：`presentation/plain`は、何も決めていないサイトのためのPresentationです。数の根拠は[README](../../presentation/plain/README.md)にあります。中の数はすべて9つの起点の何倍かなので、サイトは無難からの差だけを書けます。baseとpartsの差し替えできる例であり、CSS Coreの既定値ではありません。
+**無難**：`presentation/plain`は、何も決めていないサイトのためのPresentationです。数の根拠は[README](../../presentation/plain/README.md)にあります。中の数はすべて、起点の何倍かか、色の混ぜ具合なので、サイトは無難からの差だけを書けます。並べ方と「場」も用意しています。場は、地の色をそこだけ変えた場所で、中の文字、リンク、線、カード、ボタンの色がついてきます。baseとpartsの差し替えできる例であり、CSS Coreの既定値ではありません。
 
 ## Print（印刷、構想のみ）
 
@@ -184,8 +185,8 @@ button { @include base.apply(base.$button); }
 - コントラストや、トーンが目的に合うかは判定しない。
 - `@starting-style`に対応しないブラウザでは、現れる動きがなく、すぐに表示される。
 
-HTMLで宣言する役と理由（[css-core/0.2](css-core-spec.md)）は引き続き使えますが、任意です。サイトシステムには必要ありません。2つは別の契約です。`css-core/0.4`への適合は`css-core/0.2`への適合を含まず、その逆も含みません。
+HTMLで宣言する役と理由（[css-core/0.2](css-core-spec.md)）は引き続き使えますが、任意です。サイトシステムには必要ありません。2つは別の契約です。`css-core/0.5`への適合は`css-core/0.2`への適合を含まず、その逆も含みません。
 
 ## Conformance（適合）
 
-`conformance/site.mjs`がSS-01からSS-14を調べます。`SCSS=フォルダ`で、`scss/`の代わりに別のSass実装を調べられます。その実装は、上の呼び出し口をフォルダから、`scss/colors/_names.scss`の関数を`colors/names`から提供します。すべて通れば、その実装は`css-core/0.4`に適合します。ライブラリも、すべて用意されていれば調べます。`conformance/plain.mjs`は「無難」を調べるもので、適合の条件ではありません。
+`conformance/site.mjs`がSS-01からSS-14を調べます。`SCSS=フォルダ`で、`scss/`の代わりに別のSass実装を調べられます。その実装は、上の呼び出し口をフォルダから、`scss/colors/_names.scss`の関数を`colors/names`から提供します。すべて通れば、その実装は`css-core/0.5`に適合します。ライブラリも、すべて用意されていれば調べます。`conformance/plain.mjs`は「無難」を調べるもので、適合の条件ではありません。

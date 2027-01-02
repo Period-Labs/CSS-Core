@@ -1,0 +1,24 @@
+// 月待の宿：上質。余白を広く、角を立て、動きはゆっくり。
+@use '../../presentation/plain' as plain with (
+  $space: 1.5, $lead: 1.2, $step: 1.25, $round: 0,
+  $ink: #26302f, $key: #2f4a45, $family: ('Shippori Mincho', serif), $bold: 600
+);
+$night: #16262c;
+$moon: #f3ecd2;
+@mixin appear($order) { @include plain.apply((time: (duration: 10, curve: ease-out, delay: $order * 5), enter: (motion: (opacity: 0, y: .3)))); }  // もてなしの2秒。1秒ずつ遅れて続く
+
+main { @include plain.bands; }
+section { @include plain.band(52, plain.when(plain.room-below(40em), 2, 4)); }
+
+.hero {
+  @include plain.field($night, $moon); position: relative; min-height: 92svh; padding-block: plain.chars(5);
+  display: grid; align-content: start; justify-items: end; gap: plain.chars(2);
+  h1 { @include plain.apply(plain.heading(plain.when(plain.room-below(40em), 4, 5.5))); writing-mode: vertical-rl; letter-spacing: .2em; @include appear(0); }
+  p { @include appear(1); text-shadow: 0 0 1em $night; }
+  isolation: isolate; svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+}
+.about, .day { @include plain.beside(24, plain.when(plain.room-below(40em), .5, 2)); align-items: start; > :first-child { flex: 1 1 plain.chars(18); } > :last-child { flex: 2 1 min(100%, plain.chars(24)); } > div { @include plain.flow; } }
+.rooms { @include plain.field(#eef1ee); h2 { margin-block-end: plain.chars(2); } }
+.list { @include plain.cards(15, 1); li { @include plain.stack(.25); } .price { color: plain.ink(.75); } }
+.day div { @include plain.row(0 1); padding-block: plain.chars(1); border-block-start: plain.chars(.0625) solid plain.ink(.25); dt { width: 5em; } }
+.stay { @include plain.field($night, $moon); text-align: center; p { margin-inline: auto; } button { @include plain.apply((time: (duration: 2), space: (inside: .4 1.5))); } }

@@ -1,0 +1,661 @@
+@charset "UTF-8";
+/* CSS Core 0.2.0-draft, reset — reference implementation of contract css-core/0.2. Optional: no other layer needs it (CC-12).
+ * Removes browser defaults only. It decides no look.
+ * With Tailwind, use this or Preflight, not both. */
+/* The order of strength (CC-16). Each file states it, so that the files may load in any order. */
+@layer reset, base, components, css-core, utilities;
+@layer reset {
+  *, ::before, ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  a {
+    color: inherit;
+  }
+  img, svg, video, canvas {
+    display: block;
+    max-width: 100%;
+  }
+  button, input, select, textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: transparent;
+    border-radius: 0;
+  }
+}
+:root {
+  --plain-text: 0.875rem;
+  --plain-step: 1.1691;
+  --plain-lead: 1.496;
+  --plain-space: 0.7;
+  --plain-round: 1;
+  --plain-time: 0.1s;
+  --plain-ink: #1c2126;
+  --plain-ground: white;
+  --plain-key: #1f5fae;
+  --plain-title: var(--plain-ink);
+  --plain-family: "IBM Plex Sans JP", sans-serif;
+  --plain-title-family: var(--plain-family);
+  --plain-weight: 400;
+  --plain-bold: 600;
+}
+
+@layer base {
+  body {
+    background-color: var(--plain-ground);
+    color: var(--plain-ink);
+    font-family: var(--plain-family);
+    font-size: var(--plain-text);
+    font-weight: var(--plain-weight);
+    line-height: var(--plain-lead);
+    overflow-wrap: break-word;
+  }
+  :is(img, video)[width] {
+    height: auto;
+  }
+  :is(img, video)[height]:not([width]) {
+    object-fit: contain;
+  }
+  iframe, embed, object, input {
+    max-width: 100%;
+  }
+  fieldset {
+    min-inline-size: 0;
+  }
+  button, [type=submit], legend, nav a {
+    max-width: 100%;
+  }
+  dialog {
+    max-width: calc(100% - calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)));
+  }
+  nav li {
+    min-width: 0;
+  }
+  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, dd, td, dialog, address, section > header, article > header) > * + *, :where(div:not([class])) > * + :where(p, ul, ol, dl, pre, blockquote, figure, table) {
+    margin-block-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  :where(dd) + :where(dt) {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2);
+  }
+  :where(h1, h2, h3, h4, h5, h6) + * {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2);
+  }
+  :where(main, section, article) > * + h2 {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 2);
+  }
+  h1 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 3));
+    font-weight: var(--plain-bold);
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h2 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 2));
+    font-weight: var(--plain-bold);
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h3 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 1));
+    font-weight: var(--plain-bold);
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h4, h5, h6 {
+    color: var(--plain-title);
+    font-family: var(--plain-title-family);
+    font-size: var(--plain-text);
+    font-weight: var(--plain-bold);
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h5, h6 {
+    opacity: 0.8;
+  }
+  p, li, dd, blockquote, figcaption {
+    max-width: calc(var(--plain-text) * 40);
+  }
+  a {
+    color: var(--plain-key);
+  }
+  strong, b, dt, th, label, legend, summary {
+    font-weight: var(--plain-bold);
+  }
+  small, figcaption {
+    font-size: calc(var(--plain-text) * 0.9);
+  }
+  figcaption, small {
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  }
+  blockquote {
+    border-inline-start: calc(calc(var(--plain-text) / 16) * 3) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    padding-inline-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  main :where(ul, ol):not([class]) {
+    padding-inline-start: 1.5em;
+  }
+  main :where(ul):not([class]) {
+    list-style: disc;
+  }
+  main :where(ol):not([class]) {
+    list-style: decimal;
+  }
+  :where(li) + li {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 4);
+  }
+  table {
+    border-collapse: collapse;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  th, td {
+    text-align: start;
+    vertical-align: top;
+    border-block-end: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3) calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5) calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3) 0;
+  }
+  hr {
+    color: inherit;
+    border-block-start: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  code, kbd, samp, pre {
+    font-family: ui-monospace, monospace;
+  }
+  pre {
+    overflow-x: auto;
+    background-color: color-mix(in oklab, var(--plain-ink) 5%, var(--plain-ground));
+    color: var(--plain-ink);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5);
+  }
+  button, [type=button], [type=submit], [type=reset] {
+    background-color: var(--plain-key);
+    color: var(--plain-ground);
+    border-color: var(--plain-key);
+    border-style: solid;
+    border-width: calc(var(--plain-text) / 16);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    text-align: center;
+    padding: 0.55em 1.5em;
+    font-weight: var(--plain-bold);
+    transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+    transition-duration: var(--plain-time);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button, [type=button], [type=submit], [type=reset] {
+      transition-property: none;
+    }
+  }
+  @media (hover: hover) {
+    button:where(:not(:disabled, [aria-disabled=true])):hover, [type=button]:where(:not(:disabled, [aria-disabled=true])):hover, [type=submit]:where(:not(:disabled, [aria-disabled=true])):hover, [type=reset]:where(:not(:disabled, [aria-disabled=true])):hover {
+      background-color: color-mix(in oklab, var(--plain-key) 80%, var(--plain-ink));
+    }
+  }
+  button:where(:not(:disabled, [aria-disabled=true])):active, [type=button]:where(:not(:disabled, [aria-disabled=true])):active, [type=submit]:where(:not(:disabled, [aria-disabled=true])):active, [type=reset]:where(:not(:disabled, [aria-disabled=true])):active {
+    transition-duration: calc(var(--plain-time) * 0.5);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button:where(:not(:disabled, [aria-disabled=true])):active, [type=button]:where(:not(:disabled, [aria-disabled=true])):active, [type=submit]:where(:not(:disabled, [aria-disabled=true])):active, [type=reset]:where(:not(:disabled, [aria-disabled=true])):active {
+      translate: 0 calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.05);
+    }
+  }
+  button:is(:disabled, [aria-disabled=true]), [type=button]:is(:disabled, [aria-disabled=true]), [type=submit]:is(:disabled, [aria-disabled=true]), [type=reset]:is(:disabled, [aria-disabled=true]) {
+    background-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+    border-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+  }
+  button, [type=button], [type=submit], [type=reset] {
+    cursor: pointer;
+  }
+  button:is(:disabled, [aria-disabled=true]), [type=button]:is(:disabled, [aria-disabled=true]), [type=submit]:is(:disabled, [aria-disabled=true]), [type=reset]:is(:disabled, [aria-disabled=true]) {
+    cursor: default;
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]), select, textarea {
+    background-color: var(--plain-ground);
+    color: var(--plain-ink);
+    border-color: color-mix(in oklab, var(--plain-ink) 60%, var(--plain-ground));
+    border-style: solid;
+    border-width: calc(var(--plain-text) / 16);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    padding: 0.55em 0.75em;
+    font-weight: var(--plain-weight);
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]):is(:disabled, [aria-disabled=true]), select:is(:disabled, [aria-disabled=true]), textarea:is(:disabled, [aria-disabled=true]) {
+    background-color: color-mix(in oklab, var(--plain-ink) 5%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+    border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]), select, textarea {
+    display: block;
+    width: 100%;
+    max-width: calc(var(--plain-text) * 25);
+  }
+  select:not([multiple], [size]) {
+    block-size: calc(1em * var(--plain-lead) + 1.1em + calc(var(--plain-text) / 16) * 2);
+  }
+  :where(p, div):not([class]) > :is(button, [type=submit], [type=button], [type=reset]) {
+    margin-block: 0.25em;
+  }
+  :where(p, div):not([class]) > :is(button, [type=submit], [type=button], [type=reset]):has(+ :is(button, input)) {
+    margin-inline-end: 0.5em;
+  }
+  [type=checkbox], [type=radio], [type=range], progress {
+    accent-color: var(--plain-key);
+  }
+  [type=range] {
+    min-block-size: calc(var(--plain-text) * 1.5);
+  }
+  [type=checkbox], [type=radio] {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    vertical-align: -0.25em;
+  }
+  label:has(> [type=checkbox], > [type=radio]) {
+    display: block;
+    font-weight: var(--plain-weight);
+  }
+  body > main {
+    max-width: calc(var(--plain-text) * 60);
+    margin-inline: auto;
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 2) calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  body > :is(header, footer) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2) max(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)), (100% - calc(var(--plain-text) * 60)) / 2 + calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)));
+  }
+  body > :is(header, footer) > * {
+    min-width: 0;
+  }
+  body > header {
+    border-block-end: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  body > footer {
+    border-block-start: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  nav li + li {
+    margin: 0;
+  }
+  nav a {
+    display: inline-block;
+    padding-block: 0.25em;
+  }
+}
+body {
+  --plain-ground: #f3f5f7;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+}
+
+body > header {
+  --plain-ground: #1c2b39;
+  --plain-ink: white;
+  --plain-key: white;
+  --plain-title: white;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+}
+body > header a {
+  text-decoration: none;
+  padding-inline: 0.5em;
+}
+body > header [aria-current] {
+  font-weight: var(--plain-bold);
+  border-block-end: 0.2em solid;
+}
+
+body > main, body > :is(header, footer) {
+  max-width: none;
+  padding-inline: calc(var(--plain-text) * 1.5);
+}
+
+body > main {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+}
+:where(body > main) > * {
+  margin-block: 0;
+}
+
+:where(body > main):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+body > main {
+  padding-block: calc(var(--plain-text) * 1.25);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5) calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+}
+:where(.top) > * {
+  margin-block: 0;
+}
+
+:where(.top):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+.top {
+  justify-content: space-between;
+}
+
+.quiet {
+  background-color: var(--plain-ground);
+  color: var(--plain-key);
+  border-color: var(--plain-key);
+  border-style: solid;
+  border-width: calc(var(--plain-text) / 16);
+  border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+  text-align: center;
+  padding: 0.55em 1.5em;
+  font-weight: var(--plain-bold);
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: var(--plain-time);
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiet {
+    transition-property: none;
+  }
+}
+@media (hover: hover) {
+  .quiet:where(:not(:disabled, [aria-disabled=true])):hover {
+    background-color: color-mix(in oklab, var(--plain-key) 10%, var(--plain-ground));
+  }
+}
+.quiet:where(:not(:disabled, [aria-disabled=true])):active {
+  transition-duration: calc(var(--plain-time) * 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quiet:where(:not(:disabled, [aria-disabled=true])):active {
+    translate: 0 calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.05);
+  }
+}
+.quiet:is(:disabled, [aria-disabled=true]) {
+  background-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+  color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  border-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+}
+.sum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--plain-text) * 9)), 1fr));
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5);
+}
+:where(.sum) > * {
+  margin-block: 0;
+}
+
+:where(.sum):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+:where(.sum) > * {
+  max-width: none;
+}
+
+.sum > div {
+  --plain-ground: white;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  border-style: solid;
+  border-width: calc(var(--plain-text) / 16);
+  border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+  padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5) calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.8);
+}
+.sum dt {
+  color: color-mix(in oklab, var(--plain-ink) 75%, var(--plain-ground));
+  font-weight: var(--plain-weight);
+}
+.sum dd {
+  color: var(--plain-title);
+  font-family: var(--plain-title-family);
+  font-size: calc(var(--plain-text) * pow(var(--plain-step), 4));
+  font-weight: var(--plain-bold);
+  line-height: calc(var(--plain-lead) * 0.85);
+  margin: 0;
+}
+
+.work {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+}
+:where(.work) > * {
+  margin-block: 0;
+}
+
+:where(.work):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+:where(.work) > * {
+  flex: 1 1 calc(var(--plain-text) * 26.4);
+  min-width: 0;
+}
+
+:where(.work) > :first-child {
+  flex: 999 1 min(100%, calc(var(--plain-text) * 44));
+}
+
+.work {
+  align-items: start;
+}
+.work > * {
+  --plain-ground: white;
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  border-style: solid;
+  border-width: calc(var(--plain-text) / 16);
+  border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+  padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.8);
+}
+
+.ledger {
+  container-type: inline-size;
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.8);
+}
+:where(.ledger) > * {
+  margin-block: 0;
+}
+
+:where(.ledger):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+.ledger table {
+  width: 100%;
+}
+@container (width >= 44em) {
+  .ledger table {
+    display: table;
+  }
+}
+.ledger .filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5) calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+}
+:where(.ledger .filter) > * {
+  margin-block: 0;
+}
+
+:where(.ledger .filter):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+.ledger .filter label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3);
+}
+:where(.ledger .filter label) > * {
+  margin-block: 0;
+}
+
+:where(.ledger .filter label):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+.ledger .filter :is(input, select) {
+  width: auto;
+}
+
+table {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  color: color-mix(in oklab, var(--plain-ink) 75%, var(--plain-ground));
+}
+
+td, th {
+  padding: calc(var(--plain-text) * 0.5);
+}
+
+tbody tr {
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: var(--plain-time);
+}
+@media (prefers-reduced-motion: reduce) {
+  tbody tr {
+    transition-property: none;
+  }
+}
+@media (hover: hover) {
+  tbody tr:where(:not(:disabled, [aria-disabled=true])):hover {
+    background-color: color-mix(in oklab, var(--plain-ink) 5%, var(--plain-ground));
+  }
+}
+tbody tr[aria-selected=true] {
+  background: color-mix(in oklab, var(--plain-key) 10%, var(--plain-ground));
+}
+
+[data-state] {
+  font-weight: var(--plain-bold);
+}
+
+[data-state=now] {
+  color: #1f5fae;
+}
+[data-state=now]::before {
+  content: "●";
+  margin-inline-end: 0.3em;
+}
+
+[data-state=wait] {
+  color: #6b5200;
+}
+[data-state=wait]::before {
+  content: "●";
+  margin-inline-end: 0.3em;
+}
+
+[data-state=late] {
+  color: #b3261e;
+}
+[data-state=late]::before {
+  content: "●";
+  margin-inline-end: 0.3em;
+}
+
+[data-state=done] {
+  color: #2c6e49;
+}
+[data-state=done]::before {
+  content: "●";
+  margin-inline-end: 0.3em;
+}
+
+aside {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.8);
+}
+:where(aside) > * {
+  margin-block: 0;
+}
+
+:where(aside):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+aside dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 1em;
+}
+aside dl dd {
+  margin: 0;
+}
+aside form {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.6);
+}
+:where(aside form) > * {
+  margin-block: 0;
+}
+
+:where(aside form):where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+
+aside :is(select, textarea) {
+  max-width: none;
+}

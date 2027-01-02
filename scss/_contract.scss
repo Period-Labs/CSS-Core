@@ -8,12 +8,12 @@
 $looks: (
   coloring: (fill: color, text: color, line: color),
   text: (family: any, size: size, weight: weight, leading: leading, tracking: number),
-  shape: (radius: size, ratio: ratio, line: thickness),
+  shape: (radius: corner, ratio: ratio, line: thickness),
   align: align,
   space: (outside: outside, inside: inside),
   effect: (shadow: any, surface: any),
 );
-$motion: (x: distance, y: distance, z: depth, perspective: thickness, rotate: angle, opacity: opacity);
+$motion: (x: distance, y: distance, z: depth, perspective: away, rotate: angle, opacity: opacity);
 $time: (duration: duration, curve: curve, delay: time);
 $state: map.merge($looks, (motion: $motion));
 $contract: map.merge($looks, (
@@ -27,6 +27,12 @@ $contract: map.merge($looks, (
 $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'cap', 'rcap', 'ch', 'rch', 'ic', 'ric', 'lh', 'rlh',
   'vw', 'vh', 'vi', 'vb', 'vmin', 'vmax', 'svw', 'svh', 'svi', 'svb', 'svmin', 'svmax', 'lvw', 'lvh', 'lvi', 'lvb', 'lvmin', 'lvmax',
   'dvw', 'dvh', 'dvi', 'dvb', 'dvmin', 'dvmax', 'cqw', 'cqh', 'cqi', 'cqb', 'cqmin', 'cqmax');
+
+// A condition, and a value that depends on one. Lists, so that a later one replaces an earlier one whole.
+@function condition($kind, $query) { @return list.join((--condition, $kind), $query); }
+@function is-condition($v) { @return meta.type-of($v) == list and list.length($v) == 3 and list.nth($v, 1) == --condition; }
+@function choice($condition, $then, $else) { @return list.append(list.append(list.append((--choice,), $condition), $then), $else); }
+@function is-choice($v) { @return meta.type-of($v) == list and list.length($v) == 4 and list.nth($v, 1) == --choice; }
 
 // A word written without quotes.
 @function -word($v, $words) {
@@ -45,8 +51,10 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
   @if meta.type-of($v) != number or (not $negative and $v < 0 * $v) { @return false; }
   @return $v == 0 and math.is-unitless($v) or -unit($v, $lengths) or ($percent and math.unit($v) == '%');
 }
+// Seconds, or steps of $time.
+@function is-time($v) { @return meta.type-of($v) == number and (math.is-unitless($v) or -unit($v, ('s', 'ms'))); }
 @function -is-space($v, $outside) {
-  @if meta.type-of($v) == map or list.length($v) < 1 or list.length($v) > 4 or list.separator($v) == comma { @return false; }
+  @if meta.type-of($v) == map or list.length($v) < 1 or list.length($v) > 4 or list.index((comma, slash), list.separator($v)) or list.is-bracketed($v) { @return false; }
   @each $x in $v {
     $steps: meta.type-of($x) == number and math.is-unitless($x) and ($outside or $x >= 0);
     @if not (reference($x) or $steps or is-length($x, true, $outside) or ($outside and -word($x, (auto,)))) { @return false; }
@@ -62,12 +70,14 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
   @if $type == curve { @return -word($v, (linear, ease, ease-in, ease-out, ease-in-out)); }
   @if $type == weight and -word($v, (normal, bold)) { @return true; }
   @if meta.type-of($v) != number { @return false; }
+  $step: math.is-unitless($v);
   @if $type == size { @return is-length($v, true); }
-  @if $type == thickness { @return is-length($v); }
-  @if $type == distance { @return is-length($v, true, true); }
-  @if $type == depth { @return is-length($v, false, true); }
+  @if $type == corner { @return is-length($v, true) or ($step and $v >= 0); }
+  @if $type == thickness or $type == away { @return is-length($v) or ($step and $v >= 0); }
+  @if $type == distance { @return is-length($v, true, true) or $step; }
+  @if $type == depth { @return is-length($v, false, true) or $step; }
   @if $type == angle { @return -unit($v, ('deg', 'grad', 'rad', 'turn')); }
-  @if $type == time or $type == duration { @return -unit($v, ('s', 'ms')) and ($type == time or $v >= 0s); }
+  @if $type == time or $type == duration { @return is-time($v) and ($type == time or $v >= 0 * $v); }
   @if not math.is-unitless($v) { @return false; }
   @if $type == number { @return true; }
   @if $type == leading { @return $v >= 0; }
@@ -81,6 +91,7 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
   @if meta.type-of($value) != map and $value != () {
     $at: 'a style';
     @if $path != '' { $at: '"#{$path}"'; }
+    @if is-choice($value) { @error 'CSS Core: when() stands for one value, not for #{$at} as a whole. Use it for: #{map.keys($contract)}.'; }
     @error 'CSS Core: #{$at} takes names and values, in parentheses. Use: #{map.keys($contract)}.';
   }
   @each $name, $v in $value {
@@ -92,7 +103,14 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
     $type: map.get($contract, $name);
     @if $v != null {
       @if meta.type-of($type) == map { $_: check($v, $type, $at); }
-      @else if not -fits($type, $v) { @error 'CSS Core: "#{$at}" takes a value of type #{$type}, not #{meta.inspect($v)}.'; }
+      @else {
+        $values: ($v,);
+        @if is-choice($v) { $values: (list.nth($v, 3), list.nth($v, 4)); }
+        @each $x in $values {
+          @if is-choice($x) { @error 'CSS Core: "#{$at}" has a when() inside a when(). One value has one condition.'; }
+          @if $x != null and not -fits($type, $x) { @error 'CSS Core: "#{$at}" takes a value of type #{$type}, not #{meta.inspect($x)}.'; }
+        }
+      }
     }
   }
   @return $value;

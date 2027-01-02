@@ -1,0 +1,11 @@
+// 同じページを上質にする。書くのは、無難からの差だけ。
+@use '../../scss/colors/ja' as 和名 with ($prefer: compatible);
+@use '../../presentation/plain' as plain with (
+  $step: 1.3,
+  $lead: 1.18,
+  $space: 1.5,
+  $round: .5,
+  $key: 和名.$墨
+);
+.cards { @include plain.cards; > * { @include plain.apply(plain.$card); } }
+.quiet { @include plain.apply(plain.$button-quiet); }

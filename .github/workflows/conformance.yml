@@ -23,6 +23,7 @@ jobs:
       - name: Site system
         run: |
           node conformance/site.mjs
+          node conformance/plain.mjs
           node tools/build-names.mjs conformance/fixtures/names.csv conformance/fixtures/_names.scss ../../scss/colors/names
           node tools/build-names.mjs scss/colors/ja.csv scss/colors/_ja.scss
           git diff --exit-code

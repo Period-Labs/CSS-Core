@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS Core — 無難の見本</title>
+<!-- href を refined.css にすると、同じHTMLのまま「上質」になる -->
+<link rel="stylesheet" href="plain.css"></head><body>
+<header><strong>みなと珈琲</strong><nav aria-label="メニュー"><ul><li><a href="#about">お店のこと</a></li><li><a href="#menu">メニュー</a></li><li><a href="#contact">お問い合わせ</a></li></ul></nav></header>
+<main>
+<h1>港のそばの、小さな珈琲店です。</h1>
+<p>豆は毎朝、店の奥で焙煎しています。その日の気温と湿度を見て、火の入れ方を少しずつ変えます。くわしくは<a href="#about">お店のこと</a>をご覧ください。</p>
+<p><button>席を予約する</button> <button class="quiet">地図を見る</button> <button disabled>満席</button></p>
+<h2 id="about">お店のこと</h2>
+<ul class="cards">
+<li><h3>朝の時間</h3><p>7時に開きます。焼きたてのパンは8時ごろから並びます。</p></li>
+<li><h3>仕事の時間</h3><p>窓側の席には電源があります。2時間までご利用いただけます。</p></li>
+<li><h3>夜の時間</h3><p>18時からは照明を落とし、深煎りだけをお出しします。</p></li>
+</ul>
+<blockquote><p>急がない人のための店です。</p></blockquote>
+<h2 id="menu">メニュー</h2>
+<table><thead><tr><th>品名</th><th>味わい</th><th>価格</th></tr></thead><tbody><tr><td>浅煎り</td><td>果実のような酸味</td><td>550円</td></tr><tr><td>中煎り</td><td>甘みと苦みが半々</td><td>550円</td></tr><tr><td>深煎り</td><td>しっかりした苦み</td><td>600円</td></tr></tbody></table>
+<h3>お持ち帰りの手順</h3>
+<ol><li>豆を選ぶ</li><li>挽き方を伝える<ul><li>粗め</li><li>細め</li></ul></li><li>5分ほど待つ</li></ol>
+<details><summary>アレルギーについて</summary><p>焼き菓子には小麦、卵、乳を使っています。</p></details>
+<hr>
+<h2 id="contact">お問い合わせ</h2>
+<form><div><label for="name">お名前</label><input id="name" autocomplete="name"></div><div><label for="kind">ご用件</label><select id="kind"><option>席の予約</option><option>豆の注文</option></select></div><div><label for="text">内容</label><textarea id="text" rows="3"></textarea></div><label><input type="checkbox"> 返信を希望する</label><p><button>送信する</button></p></form>
+</main>
+<footer><span>みなと珈琲（見本）</span><small>7:00〜21:00、火曜定休</small></footer>
+</body></html>

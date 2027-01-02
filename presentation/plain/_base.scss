@@ -1,0 +1,77 @@
+// 無難：サイトが何も決めていないときのPresentation。CSS Coreの契約の外にあり、差し替えられる。
+// 起点は9つ。ほかの数は、すべて起点の何倍かで書く。値の根拠は README.md。
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@forward '../../scss' hide $unit, $text-size, $ratio, $radius, $line, $time with (
+  $text-size: var(--plain-text),
+  $ratio: var(--plain-step),
+  $unit: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)),  // 余白の1段は、本文の1行
+  $radius: calc(var(--plain-text) * var(--plain-round) / 4),
+  $line: calc(var(--plain-text) / 16),
+  $time: var(--plain-time)
+);
+@use '../../scss' as core;
+@use '../../scss/contract';
+
+// サイトが書くのは、無難からの差だけ。数は「無難の何倍か」で、色は色そのもの。
+$text: 1 !default;     // 文字の大きさ
+$step: 1 !default;     // 見出しの段差。0なら全部同じ大きさ、2なら1段で2段分
+$lead: 1 !default;     // 行間
+$space: 1 !default;    // 余白
+$round: 1 !default;    // 角の丸み
+$time: 1 !default;     // 動きの時間
+$ink: #1a1a1a !default;     // 文字
+$ground: white !default;    // 地
+$key: #165e83 !default;     // キーカラー（藍色、Web流通値）
+
+@function -checked() {
+  @each $name, $v in (text: $text, step: $step, lead: $lead, space: $space, round: $round, time: $time) {
+    @if meta.type-of($v) != number or not math.is-unitless($v) or $v < 0 { @error 'CSS Core: plain の $#{$name} は「無難の何倍か」を表す0以上の数です。#{meta.inspect($v)} は使えません。'; }
+  }
+  @each $name, $v in (ink: $ink, ground: $ground, key: $key) {
+    @if meta.type-of($v) != color and not contract.reference($v) { @error 'CSS Core: plain の $#{$name} は色です。#{meta.inspect($v)} は使えません。'; }
+  }
+  @return true;
+}
+$-ok: -checked();
+
+// 起点。ブラウザの中で変えても、全体がついてくる。
+@mixin origins {
+  --plain-text: #{$text * 1rem}; --plain-step: #{math.div(math.round(math.pow(1.25, $step) * 10000), 10000)}; --plain-lead: #{1.7 * $lead}; --plain-space: #{$space}; --plain-round: #{$round}; --plain-time: #{$time * .2s};
+  --plain-ink: #{$ink}; --plain-ground: #{$ground}; --plain-key: #{$key};
+}
+
+
+// 色は、起点の色を混ぜて作る。$n は 0（地）から 1（文字）まで。
+@function ink($n) { @return color-mix(in oklab, var(--plain-ink) #{math.percentage($n)}, var(--plain-ground)); }
+@function key($n, $with: ground) { @return color-mix(in oklab, var(--plain-key) #{math.percentage($n)}, var(--plain-#{$with})); }
+
+$page: core.style((
+  coloring: core.coloring($fill: var(--plain-ground), $text: var(--plain-ink)),
+  text: map.merge(core.text($family: (system-ui, sans-serif), $step: 0), (leading: var(--plain-lead))),
+));
+@function heading($step) { @return core.style((text: map.merge(core.text($step: $step, $weight: 700), (leading: calc(var(--plain-lead) * .85))))); }
+
+$control: .55em 1.5em;  // 押せる高さを文字から決める
+$button: core.style((
+  coloring: core.coloring($fill: var(--plain-key), $text: var(--plain-ground), $line: var(--plain-key)),
+  text: (weight: 700), shape: (radius: 1, line: 1), align: center, space: (inside: $control),
+  time: (duration: 1),
+  hover: (coloring: (fill: key(.8, ink))),
+  press: (time: (duration: .5), motion: (y: .05)),
+  disabled: (coloring: (fill: ink(.12), text: ink(.72), line: ink(.12))),
+));
+$button-quiet: core.style($button, (
+  coloring: core.coloring($fill: var(--plain-ground), $text: var(--plain-key)),
+  hover: (coloring: (fill: key(.1))),
+));
+$card: core.style((
+  coloring: core.coloring($fill: var(--plain-ground), $text: var(--plain-ink), $line: ink(.2)),
+  shape: (radius: 2, line: 1), space: (inside: 1),
+));
+$field: core.style((
+  coloring: core.coloring($fill: var(--plain-ground), $text: var(--plain-ink), $line: ink(.6)),
+  shape: (radius: 1, line: 1), space: (inside: .55em .75em),
+  disabled: (coloring: (fill: ink(.05), text: ink(.72), line: ink(.2))),
+));

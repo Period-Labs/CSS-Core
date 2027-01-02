@@ -1,7 +1,8 @@
-// CSS Core 0.3.0-draft, site system — reference implementation of contract css-core/0.3
+// CSS Core 0.4.0-draft, site system — reference implementation of contract css-core/0.4
 // Specification: docs/css-core-site-spec.md
 // The output is plain CSS. Nothing is emitted for what a site does not write.
 @forward 'config';
 @forward 'presets';
 @forward 'system';
+@forward 'widths' hide under;
 @forward 'tools';

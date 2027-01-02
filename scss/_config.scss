@@ -1,5 +1,9 @@
 // What a site decides once, with `@forward 'css-core/scss' with (...)`. CSS Core has no value of its own for these:
 // a part that needs one the site has not given stops the build.
-$unit: null !default;       // one step of space, a length
+// A number without a unit always counts one of them.
+$unit: null !default;       // one step of space and of movement, a length
 $text-size: null !default;  // text of step 0, a length
 $ratio: null !default;      // one step of text, a number
+$radius: null !default;     // one step of a corner, a length
+$line: null !default;       // one step of a line, a length
+$time: null !default;       // one step of time

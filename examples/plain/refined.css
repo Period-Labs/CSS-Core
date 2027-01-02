@@ -1,0 +1,340 @@
+@charset "UTF-8";
+/* CSS Core 0.2.0-draft, reset — reference implementation of contract css-core/0.2. Optional: no other layer needs it (CC-12).
+ * Removes browser defaults only. It decides no look.
+ * With Tailwind, use this or Preflight, not both. */
+/* The order of strength (CC-16). Each file states it, so that the files may load in any order. */
+@layer reset, base, components, css-core, utilities;
+@layer reset {
+  *, ::before, ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  a {
+    color: inherit;
+  }
+  img, svg, video, canvas {
+    display: block;
+    max-width: 100%;
+  }
+  button, input, select, textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: transparent;
+    border-radius: 0;
+  }
+}
+:root {
+  --plain-text: 1rem;
+  --plain-step: 1.3365;
+  --plain-lead: 2.006;
+  --plain-space: 1.5;
+  --plain-round: 0.5;
+  --plain-time: 0.2s;
+  --plain-ink: #1a1a1a;
+  --plain-ground: white;
+  --plain-key: #595857;
+}
+
+@layer base {
+  body {
+    background-color: var(--plain-ground);
+    color: var(--plain-ink);
+    font-family: system-ui, sans-serif;
+    font-size: var(--plain-text);
+    line-height: var(--plain-lead);
+    overflow-wrap: anywhere;
+  }
+  img, video {
+    height: auto;
+  }
+  iframe, embed, object, input {
+    max-width: 100%;
+  }
+  fieldset {
+    min-inline-size: 0;
+  }
+  :where(main, section, article, aside, blockquote, details, figure, form, fieldset, li, td) > * + * {
+    margin-block-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  :where(p, ul, ol, dl, pre, blockquote, figure, table) + :where(p, ul, ol, dl, pre, blockquote, figure, table) {
+    margin-block-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  :where(dd) + :where(dt) {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2);
+  }
+  :where(h1, h2, h3, h4, h5, h6) + * {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2);
+  }
+  :where(main, section, article) > * + h2 {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 2);
+  }
+  h1 {
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 3));
+    font-weight: 700;
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h2 {
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 2));
+    font-weight: 700;
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h3 {
+    font-size: calc(var(--plain-text) * pow(var(--plain-step), 1));
+    font-weight: 700;
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h4, h5, h6 {
+    font-size: var(--plain-text);
+    font-weight: 700;
+    line-height: calc(var(--plain-lead) * 0.85);
+  }
+  h5, h6 {
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  }
+  p, li, dd, blockquote, figcaption {
+    max-width: calc(var(--plain-text) * 40);
+  }
+  a {
+    color: var(--plain-key);
+  }
+  strong, b, dt, th, label, legend, summary {
+    font-weight: 700;
+  }
+  small, figcaption {
+    font-size: calc(var(--plain-text) * 0.9);
+  }
+  figcaption, small {
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  }
+  blockquote {
+    border-inline-start: calc(calc(var(--plain-text) / 16) * 3) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    padding-inline-start: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  main :where(ul, ol):not([class]) {
+    padding-inline-start: 1.5em;
+  }
+  main :where(ul):not([class]) {
+    list-style: disc;
+  }
+  main :where(ol):not([class]) {
+    list-style: decimal;
+  }
+  :where(li) + li {
+    margin-block-start: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 4);
+  }
+  table {
+    border-collapse: collapse;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  th, td {
+    overflow-wrap: break-word;
+    text-align: start;
+    vertical-align: top;
+    border-block-end: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3) calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5) calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.3) 0;
+  }
+  hr {
+    color: inherit;
+    border-block-start: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  code, kbd, samp, pre {
+    font-family: ui-monospace, monospace;
+  }
+  pre {
+    overflow-x: auto;
+    background-color: color-mix(in oklab, var(--plain-ink) 5%, var(--plain-ground));
+    color: var(--plain-ink);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.5);
+  }
+  button, [type=button], [type=submit], [type=reset] {
+    background-color: var(--plain-key);
+    color: var(--plain-ground);
+    border-color: var(--plain-key);
+    border-style: solid;
+    border-width: calc(var(--plain-text) / 16);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    text-align: center;
+    padding: 0.55em 1.5em;
+    font-weight: 700;
+    transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+    transition-duration: var(--plain-time);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button, [type=button], [type=submit], [type=reset] {
+      transition-property: none;
+    }
+  }
+  @media (hover: hover) {
+    button:where(:not(:disabled, [aria-disabled=true])):hover, [type=button]:where(:not(:disabled, [aria-disabled=true])):hover, [type=submit]:where(:not(:disabled, [aria-disabled=true])):hover, [type=reset]:where(:not(:disabled, [aria-disabled=true])):hover {
+      background-color: color-mix(in oklab, var(--plain-key) 80%, var(--plain-ink));
+    }
+  }
+  button:where(:not(:disabled, [aria-disabled=true])):active, [type=button]:where(:not(:disabled, [aria-disabled=true])):active, [type=submit]:where(:not(:disabled, [aria-disabled=true])):active, [type=reset]:where(:not(:disabled, [aria-disabled=true])):active {
+    transition-duration: calc(var(--plain-time) * 0.5);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button:where(:not(:disabled, [aria-disabled=true])):active, [type=button]:where(:not(:disabled, [aria-disabled=true])):active, [type=submit]:where(:not(:disabled, [aria-disabled=true])):active, [type=reset]:where(:not(:disabled, [aria-disabled=true])):active {
+      translate: 0 calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.05);
+    }
+  }
+  button:is(:disabled, [aria-disabled=true]), [type=button]:is(:disabled, [aria-disabled=true]), [type=submit]:is(:disabled, [aria-disabled=true]), [type=reset]:is(:disabled, [aria-disabled=true]) {
+    background-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+    border-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+  }
+  button, [type=button], [type=submit], [type=reset] {
+    cursor: pointer;
+  }
+  button:is(:disabled, [aria-disabled=true]), [type=button]:is(:disabled, [aria-disabled=true]), [type=submit]:is(:disabled, [aria-disabled=true]), [type=reset]:is(:disabled, [aria-disabled=true]) {
+    cursor: default;
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]), select, textarea {
+    background-color: var(--plain-ground);
+    color: var(--plain-ink);
+    border-color: color-mix(in oklab, var(--plain-ink) 60%, var(--plain-ground));
+    border-style: solid;
+    border-width: calc(var(--plain-text) / 16);
+    border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+    padding: 0.55em 0.75em;
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]):is(:disabled, [aria-disabled=true]), select:is(:disabled, [aria-disabled=true]), textarea:is(:disabled, [aria-disabled=true]) {
+    background-color: color-mix(in oklab, var(--plain-ink) 5%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+    border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image]), select, textarea {
+    display: block;
+    width: 100%;
+    max-width: calc(var(--plain-text) * 25);
+  }
+  select:not([multiple], [size]) {
+    block-size: calc(1em * var(--plain-lead) + 1.1em + calc(var(--plain-text) / 16) * 2);
+  }
+  :is(p, div):has(> button):not(:has(> :not(button, a))) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2);
+    max-width: none;
+  }
+  [type=checkbox], [type=radio], [type=range], progress {
+    accent-color: var(--plain-key);
+  }
+  [type=range] {
+    min-block-size: calc(var(--plain-text) * 1.5);
+  }
+  [type=checkbox], [type=radio] {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    vertical-align: -0.25em;
+  }
+  label:has(> [type=checkbox], > [type=radio]) {
+    display: block;
+    font-weight: inherit;
+  }
+  body > main {
+    max-width: calc(var(--plain-text) * 60);
+    margin-inline: auto;
+    padding: calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 2) calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  body > :is(header, footer) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)) / 2) max(calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)), (100% - calc(var(--plain-text) * 60)) / 2 + calc(var(--plain-text) * var(--plain-lead) * var(--plain-space)));
+  }
+  body > header {
+    border-block-end: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  }
+  body > footer {
+    border-block-start: calc(var(--plain-text) / 16) solid color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+    color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  }
+  nav li + li {
+    margin: 0;
+  }
+  nav a {
+    display: inline-block;
+    padding-block: 0.25em;
+  }
+}
+.cards {
+  display: grid;
+  gap: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--plain-text) * 15)), 1fr));
+}
+.cards > * {
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+.cards > * {
+  background-color: var(--plain-ground);
+  color: var(--plain-ink);
+  border-color: color-mix(in oklab, var(--plain-ink) 20%, var(--plain-ground));
+  border-style: solid;
+  border-width: calc(var(--plain-text) / 16);
+  border-radius: calc((var(--plain-text) * var(--plain-round) / 4) * 2);
+  padding: calc(var(--plain-text) * var(--plain-lead) * var(--plain-space));
+}
+
+.quiet {
+  background-color: var(--plain-ground);
+  color: var(--plain-key);
+  border-color: var(--plain-key);
+  border-style: solid;
+  border-width: calc(var(--plain-text) / 16);
+  border-radius: calc(var(--plain-text) * var(--plain-round) / 4);
+  text-align: center;
+  padding: 0.55em 1.5em;
+  font-weight: 700;
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, rotate, transform;
+  transition-duration: var(--plain-time);
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiet {
+    transition-property: none;
+  }
+}
+@media (hover: hover) {
+  .quiet:where(:not(:disabled, [aria-disabled=true])):hover {
+    background-color: color-mix(in oklab, var(--plain-key) 10%, var(--plain-ground));
+  }
+}
+.quiet:where(:not(:disabled, [aria-disabled=true])):active {
+  transition-duration: calc(var(--plain-time) * 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quiet:where(:not(:disabled, [aria-disabled=true])):active {
+    translate: 0 calc((var(--plain-text) * var(--plain-lead) * var(--plain-space)) * 0.05);
+  }
+}
+.quiet:is(:disabled, [aria-disabled=true]) {
+  background-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+  color: color-mix(in oklab, var(--plain-ink) 72%, var(--plain-ground));
+  border-color: color-mix(in oklab, var(--plain-ink) 12%, var(--plain-ground));
+}

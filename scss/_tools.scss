@@ -1,8 +1,4 @@
 // Tools. They hold no look of their own: what they need is asked for.
-@mixin below($width) { @media (width < $width) { @content; } }
-@mixin above($width) { @media (width >= $width) { @content; } }
-@mixin between($from, $to) { @media ($from <= width < $to) { @content; } }
-
 // A block in the middle, no wider than $max.
 @mixin center-block($max) { max-width: $max; margin-inline: auto; }
 // What is inside, in the middle both ways.

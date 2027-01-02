@@ -15,10 +15,11 @@ $aspect-photo: math.div(3, 2);
 $aspect-silver: math.sqrt(2);
 $aspect-golden: math.div(1 + math.sqrt(5), 2);
 
-// Widths of screens
-$screen-vga: 640px;
-$screen-hd: 1280px;
-$screen-full-hd: 1920px;
-$screen-wqhd: 2560px;
-$screen-uhd-4k: 3840px;
-$screen-dci-4k: 4096px;
+// Screens, in pixels of the screen. -ls is the long side, -ss the short side, so that a name stays true when the screen is turned.
+// A page on a screen that enlarges has fewer CSS pixels: these tell the size of an image or a limit, not which screen is used.
+$vga-ls: 640px;     $vga-ss: 480px;
+$hd-ls: 1280px;     $hd-ss: 720px;      // 720p
+$fhd-ls: 1920px;    $fhd-ss: 1080px;    // 1080p
+$wqhd-ls: 2560px;   $wqhd-ss: 1440px;   // 1440p
+$uhd-4k-ls: 3840px; $uhd-4k-ss: 2160px; // 2160p
+$dci-4k-ls: 4096px; $dci-4k-ss: 2160px; // the 4K of cinema

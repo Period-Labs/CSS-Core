@@ -1,0 +1,31 @@
+/* Presentation layer for Tailwind CSS v4. Connects names, and holds no values.
+ * Preflight is left out, because src/core.css is the reset. */
+@layer reset, theme, base, components, css-core, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../src/core.css";
+@import "../src/abstract.css";
+@import "../src/physical.css";
+
+@theme inline reference {
+  --color-*: initial; --radius-*: initial; --shadow-*: initial; --font-*: initial; --font-weight-*: initial; --leading-*: initial; --text-*: initial;
+  --spacing: var(--space-unit);
+  --spacing-apart: var(--space-apart);
+  --radius-control: var(--shape-control);
+  --radius-surface: var(--shape-surface);
+  --color-ground: var(--color-ground);
+  --color-surface: var(--color-surface);
+  --color-ink: var(--color-ink);
+  --color-line: var(--color-line);
+  --font-body: var(--font-body);
+  --font-heading: var(--font-heading);
+  --font-weight-strong: var(--font-heading-weight);
+  --leading-body: var(--font-leading);
+  --text-small: calc(var(--font-size) / var(--font-ratio));
+  --text-body: var(--font-size);
+  --text-title: calc(var(--font-size) * var(--font-ratio));
+  --text-display: calc(var(--font-size) * var(--font-ratio) * var(--font-ratio));
+  --shadow-depth: var(--effect-depth);
+}
+@utility border-shape { border-width: var(--shape-line); }
+@utility effect-surface { background-image: var(--effect-surface); }

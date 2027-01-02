@@ -18,15 +18,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Conformance vectors
-        run: node conformance/run.mjs
+        run: |
+          node conformance/run.mjs
+          npx @tailwindcss/cli -i conformance/tailwind.css -o "$RUNNER_TEMP/tailwind-build.css"
+          node conformance/layers.mjs "$RUNNER_TEMP/tailwind-build.css"
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - name: Reason check on the examples
+        run: |
+          node conformance/reasons.mjs examples/reasons.html --click '[data-seat="0"]' --click '[data-act="ask"]'
+          node conformance/reasons.mjs examples/two-brands.html
+          node conformance/reasons.mjs conformance/fixtures/reasons.html | diff conformance/fixtures/reasons.expected.txt -
         env:
           BROWSER: ${{ matrix.browser }}
       - name: Brand check on the examples
         run: |
-          node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --term caution
-          node conformance/run.mjs --brand examples/base.css,examples/brand-ink.css --scope 'class="ink"' --term caution
+          node conformance/run.mjs --brand examples/base.css,examples/brand-sea.css --scope 'class="sea"' --reason caution
+          node conformance/run.mjs --brand examples/base.css,examples/brand-ink.css --scope 'class="ink"' --reason caution
         env:
           BROWSER: ${{ matrix.browser }}

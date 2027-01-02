@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Reason check fixture</title>
+<style>
+.never [data-reason~="unrelated"] { --motion-x: 1px; }
+[data-reason~="other-variable"] { --foo: 1; }
+[data-reason~="unresolved"] { --motion-duration: var(--nothing); }
+@media print { [data-reason~="print-only"] { --motion-x: 1px; } }
+:not([data-reason~="negated"]) { --space-unit: 1px; }
+[data-reason~="wrong-curve"] { --motion-curve: smooth; }
+[data-reason~="wrong-delay"] { --motion-delay: 0; }
+[data-reason~="empty"] { --motion-x: ; }
+[data-reason~="やさしい"] { --motion-duration: 1s; }
+[data-reason~="nested"] { &:active { --motion-z: 1px; } }
+[data-reason~="is-state"]:is(:hover, :focus-visible) { --motion-z: 1px; }
+[data-reason~="not-state"]:not(:hover) { --motion-z: 1px; }
+[data-reason~="has-state"]:has(:checked) { --motion-z: 1px; }
+[data-reason~="child-state"] > :active { --motion-z: 1px; }
+[data-reason~="ANY-CASE" i] { --motion-z: 1px; }
+[data-reason~="zero"] { --motion-x: 0; --motion-delay: 0s; }
+@starting-style { [data-reason~="starting"] { --motion-opacity: 0; } }
+</style>
+<p data-reason="unrelated other-variable unresolved print-only negated wrong-curve wrong-delay empty">x</p>
+<p data-reason="やさしい nested is-state not-state has-state child-state ANY-CASE zero starting"><input type="checkbox"></p>
+<p data-reason=" ">x</p>

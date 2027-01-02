@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>理由から決まる見た目と動き</title>
+<meta name="claude:search" content="CSS Coreの「理由 → 物理値」を試すページ。架空の喫茶店の予約画面に対して理由を付け外しすると、形、余白、色、動きのどの値をどの理由が決めたかが分かる。上書きされた値は取り消し線で示す。">
+<style>@layer reset, components, css-core;</style>
+<link rel="stylesheet" href="../src/core.css"><link rel="stylesheet" href="../src/abstract.css"><link rel="stylesheet" href="../src/physical.css"><link rel="stylesheet" href="../presentation/example.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15191b);--fg:light-dark(#15191b,#eef2f3);--sub:light-dark(#566168,#a9b4ba);--rule:light-dark(#c9d1d5,#3c464b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:auto;padding:24px 16px 48px;display:grid;gap:20px 32px}
+h1{font-size:30px;font-weight:700;line-height:1.25}.lead{color:var(--sub);margin-top:6px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}header{grid-column:1/-1}}
+@layer components{
+ #stage{color-scheme:light;background:var(--color-ground);color:var(--color-ink);border-radius:12px;padding:calc(var(--space-unit)*5);line-height:var(--font-leading);font-size:var(--font-size);min-height:560px;overflow:clip}
+ #stage h2,#stage h3{font-weight:var(--font-heading-weight)}#stage h2{font-size:1.35em}
+ .hello{text-align:center;padding:calc(var(--space-unit)*3) 0 calc(var(--space-unit)*7);line-height:var(--font-leading)}.hello p{margin-top:calc(var(--space-unit)*1)}.hello p:first-child{font-size:1.25em}
+ .seats,.acts{display:flex;flex-wrap:wrap;gap:calc(var(--space-unit)*2);margin-top:calc(var(--space-unit)*3)}
+ #stage button{border-width:var(--shape-line);border-radius:var(--shape-control);padding:calc(var(--space-unit)*2) calc(var(--space-unit)*4);cursor:pointer}
+ #stage [aria-pressed=true]{--secondary-fill:var(--secondary-hover-fill);--secondary-hover-line:var(--secondary-ink);--secondary-line:var(--secondary-ink)}
+ .panel{background:var(--color-surface);border:var(--shape-line) solid var(--color-line);border-radius:var(--shape-surface);padding:calc(var(--space-unit)*5);margin-top:calc(var(--space-unit)*4)}
+}
+#stage :focus-visible,#why input:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+#again{min-height:44px;width:100%;border:1px solid var(--sub);border-radius:8px;margin-bottom:12px;cursor:pointer}#again:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}#why{list-style:none}#why li{border-top:1px solid var(--rule);padding:10px 0}#why label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+#why input{width:22px;height:22px;flex:none;accent-color:#14536b}#why small{font-size:13px;font-weight:400;color:var(--sub);margin-left:auto;white-space:nowrap}
+.vals{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--sub);padding-left:34px}.vals s{opacity:.75}.vals i{display:inline-block;width:.9em;height:.9em;border:1px solid var(--rule);vertical-align:-1px;margin-right:4px}
+.note{font-size:13px;color:var(--sub);margin-top:12px}
+</style></head><body><div class="wrap">
+<header><h1>理由から決まる見た目と動き</h1><p class="lead">理由を付け外しして、席を押してみてください。迎える言葉は2.0秒、操作への反応は0.1〜0.2秒です。</p></header>
+<div id="stage"></div>
+<section><button id="again">迎える言葉をもう一度見る</button><ul id="why"></ul><p class="note">取り消し線は、外した理由の値か、別の理由に譲った値です。画面は架空の喫茶店の見本で、理由の名前と値はCSS Coreではなく、外側のPresentationの例です。</p></section>
+</div>
+<script>{
+const R=[['usable','読めて、押せてほしい','画面全体'],['at-ease','身構えずに触れてほしい','画面全体'],['hospitable','急がず過ごしてほしい','迎える場面'],['one-by-one','一つずつ受け取ってほしい','迎える場面'],['gentle','唐突に感じさせたくない','迎える言葉'],['felt','押せたと伝えたい','ボタン'],['from-choice','選んだ席だと分かってほしい','詳細'],['irreversible','取り返しがつかないと気づいてほしい','確認']];
+const L={'--shape-control':'ボタンの角','--shape-surface':'面の角','--shape-line':'線','--space-unit':'余白の単位','--font-size':'文字','--font-leading':'行間','--font-heading-weight':'見出しの太さ','--color-ground':'地','--color-surface':'面','--color-line':'線の色','--primary-fill':'primary','--strike-ink':'strike','--motion-duration':'時間','--motion-delay':'出す間隔','--motion-z':'z（押した間）','--motion-x':'x（登場時）','--motion-y':'y（登場時）','--motion-opacity':'不透明度（登場時）'};
+const on={usable:1,hospitable:1,'one-by-one':1,gentle:1,felt:1,'from-choice':1,irreversible:1},$=i=>document.getElementById(i),stage=$('stage'),seats=['窓ぎわ','カウンター','奥のソファ'];
+let seat=null,confirmFrom=false;
+const defs={},scan=rs=>{for(const r of rs){if(r.style)for(const m of (r.selectorText||'').matchAll(/\[data-reason~="([\w-]+)"\]/g))for(const p of r.style)if(p.startsWith('--'))(defs[m[1]]??={})[p]=r.style.getPropertyValue(p).trim();if(r.cssRules?.length)scan(r.cssRules)}};
+for(const s of document.styleSheets)try{scan(s.cssRules)}catch{}
+const why=(...a)=>{const v=a.filter(r=>on[r]).join(' ');return v?`data-reason="${v}"`:''};
+const draw=()=>{
+ const site=R.slice(0,2).map(r=>r[0]).filter(r=>on[r]).join(' ');site?stage.dataset.reason=site:delete stage.dataset.reason;
+ stage.innerHTML=`<div class="hello" ${why('hospitable','one-by-one')}>${['ようこそ、お待ちしておりました。','お茶をお淹れします。','どうぞ、ごゆっくり。'].map(t=>`<p ${why('gentle')}>${t}</p>`).join('')}</div><div id="pick"></div>`;pick()};
+const pick=()=>{$('pick').innerHTML=`<h2>今夜の席を選ぶ</h2><div class="seats">${seats.map((s,i)=>`<button data-seat="${i}" data-key="secondary" aria-pressed="${seat===i}" ${why('felt')}>${s}</button>`).join('')}</div><div id="detail"></div>`;if(seat!==null)detail()};
+const detail=()=>{const d=$('detail'),b=stage.querySelector(`[data-seat="${seat}"]`).getBoundingClientRect(),s=stage.getBoundingClientRect();
+ stage.querySelectorAll('[data-seat]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.seat===seat));
+ d.style.setProperty('--choice-x',Math.round(b.left+b.width/2-s.left-s.width/2)+'px');d.style.setProperty('--choice-y','-80px');
+ d.innerHTML=confirmFrom?`<div class="panel" ${why('irreversible')}><h3>${seats[seat]}の予約を取り消しますか？</h3><p data-strike>取り消すと、この席には戻せません。</p><div class="acts"><button data-key="primary" data-act="done" ${why('felt')}>取り消す</button><button data-key="secondary" data-act="back" ${why('felt')}>やめる</button></div></div>`
+ :`<div class="panel" ${why('from-choice')}><h3>${seats[seat]}</h3><p>2名、20時からお取りできます。</p><div class="acts"><button data-key="primary" data-act="keep" ${why('felt')}>予約する</button><button data-key="secondary" data-act="ask" ${why('felt')}>取り消す</button></div></div>`};
+stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;if(b.dataset.seat){seat=+b.dataset.seat;confirmFrom=false;detail()}else if(a==='ask'){confirmFrom=true;detail()}else if(a==='back'){confirmFrom=false;detail()}else if(a==='keep'){b.closest('.panel').querySelector('p').textContent='予約しました。'}else if(a==='done'){seat=null;confirmFrom=false;pick()}};
+const list=()=>{const act=R.map(r=>r[0]).filter(r=>on[r]);R.forEach(([r],i)=>{$('v-'+r).innerHTML=Object.entries(defs[r]||{}).filter(([p])=>L[p]).map(([p,v])=>{
+  const lost=i<2&&act.slice(act.indexOf(r)+1).some(q=>R.findIndex(x=>x[0]===q)<2&&defs[q]?.[p]!==undefined),c=/^#/.test(v)?`<i style="background:${v}"></i>`:'',t=c?L[p]:`${L[p]} ${v.startsWith('var(')?'押した席から':v.startsWith('calc(')?'時間の半分ずつ':v}`;
+  return on[r]&&!lost?`<span>${c}${t}</span>`:`<s>${c}${t}</s>`}).join('')})};
+$('why').innerHTML=R.map(([r,t,s])=>`<li><label><input type="checkbox" id="r-${r}" ${on[r]?'checked':''}>${t}<small>${s}</small></label><div class="vals" id="v-${r}"></div></li>`).join('');
+R.forEach(([r])=>$('r-'+r).onchange=e=>{on[r]=e.target.checked?1:0;draw();list()});
+$('again').onclick=draw;draw();list();
+}</script></body></html>

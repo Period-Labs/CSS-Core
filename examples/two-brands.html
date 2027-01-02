@@ -9,7 +9,7 @@
   button { font: inherit; font-weight: 600; padding: 7px 18px; border: 2px solid transparent; background: transparent; color: inherit; margin-right: 6px; }
 }
 </style>
-<link rel="stylesheet" href="../src/css-core.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="brand-sea.css"><link rel="stylesheet" href="brand-ink.css">
+<link rel="stylesheet" href="../src/abstract.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="brand-sea.css"><link rel="stylesheet" href="brand-ink.css">
 </head><body>
 <script>
 const html = `<div class="panel"><h2>投稿の編集</h2>
@@ -17,7 +17,7 @@ const html = `<div class="panel"><h2>投稿の編集</h2>
 <p>公開範囲は<a href="#" data-strike>設定</a>で変えられます。</p>
 <p data-key="secondary">保存しました</p>
 <button data-key="primary">保存</button><button data-key="secondary">削除</button><button data-key="primary" disabled>公開</button></div>
-<div class="panel caution"><h2>投稿を削除しますか？</h2>
+<div class="panel" data-reason="caution"><h2>投稿を削除しますか？</h2>
 <p><span class="tag" data-key="primary">公開中</span></p>
 <p data-strike>削除すると元に戻せません。</p>
 <button data-key="primary">削除する</button><button data-key="secondary">キャンセル</button></div>`;

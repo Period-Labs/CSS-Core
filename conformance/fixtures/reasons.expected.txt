@@ -1,0 +1,13 @@
+UNDECIDED  unrelated
+UNDECIDED  other-variable
+UNDECIDED  unresolved
+UNDECIDED  print-only
+UNDECIDED  negated
+UNDECIDED  wrong-curve
+UNDECIDED  wrong-delay
+UNDECIDED  empty
+INVALID    data-reason=" " on <p>: only spaces
+INVALID    --motion-curve: smooth in [data-reason~="wrong-curve"]
+INVALID    --motion-delay: 0 in [data-reason~="wrong-delay"]
+INVALID    --motion-x: (empty) in [data-reason~="empty"]
+reason check: 17 used, 8 without values, 4 invalid

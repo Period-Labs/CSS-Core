@@ -1,9 +1,11 @@
-/* CSS Core 0.1.0-draft — reference implementation of contract css-core/0.1
+/* CSS Core 0.2.0-draft, abstract layer: roles and states — reference implementation of contract css-core/0.2
  * Specification: docs/css-core-spec.md
  *
  * Holds no values. A brand supplies --<role>-ink, -fill and -line.
  * An element that declares no role is key, and is never touched.
  */
+/* The order of strength (CC-16). Each file states it, so that the files may load in any order. */
+@layer reset, base, components, css-core, utilities;
 @layer css-core.reset, css-core.role, css-core.hover, css-core.disabled, css-core.apply;
 
 /* A nested role never inherits another element's resolution. */

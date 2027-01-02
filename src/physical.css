@@ -1,0 +1,49 @@
+/* CSS Core 0.2.0-draft, physical layer — reference implementation of contract css-core/0.2. Holds no values, and knows no reasons.
+ * A reason is defined outside CSS Core. It supplies some of these inputs:
+ *   shape   --shape-control --shape-surface --shape-line
+ *   space   --space-unit --space-apart
+ *   color   --color-ground --color-surface --color-ink --color-line   (roles: see abstract.css)
+ *   font    --font-body --font-heading --font-size --font-ratio --font-leading --font-heading-weight
+ *   effect  --effect-surface --effect-depth
+ *   motion  --motion-x --motion-y --motion-z --motion-rotate --motion-opacity   how far from its own place
+ *           --motion-duration --motion-curve --motion-delay                     time
+ *           --motion-perspective                                                viewing distance, needed by z
+ * Only motion needs rules of its own. The others are read by the presentation layer. */
+/* The order of strength (CC-16). Each file states it, so that the files may load in any order. */
+@layer reset, base, components, css-core, utilities;
+@layer css-core.motion;
+
+/* How far an element is from its own place concerns that element alone. Time and viewing distance are inherited. */
+@property --motion-x       { syntax: "*"; inherits: false; }
+@property --motion-y       { syntax: "*"; inherits: false; }
+@property --motion-z       { syntax: "*"; inherits: false; }
+@property --motion-rotate  { syntax: "*"; inherits: false; }
+@property --motion-opacity { syntax: "*"; inherits: false; }
+@property --motion-delay   { syntax: "*"; inherits: false; }
+/* A delay that is missing, or is not a time, is no delay. It must not take the duration with it. */
+@property --_delay         { syntax: "<time>"; inherits: false; initial-value: 0s; }
+
+/* Every private value below exists only when the input it needs was supplied.
+ * When none was, revert-layer leaves the property as if CSS Core were absent.
+ * The root is the page itself, so it never moves. Its reasons supply values to what is inside. */
+@layer css-core.motion {
+  :where([data-reason]:not([data-reason=""], :root)) {
+    opacity: var(--motion-opacity, revert-layer);
+    /* Where the time of a reason is in force, it replaces the component's own. Here it is zero, for reduced motion. */
+    --_time: all calc(0 * var(--motion-duration)) linear;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-reason]:not([data-reason=""], :root)) {
+      --_move-x: var(--motion-x) var(--motion-y, 0px);
+      --_move-y: 0px var(--motion-y);
+      --_depth: perspective(var(--motion-perspective)) translateZ(var(--motion-z));
+      translate: var(--_move-x, var(--_move-y, revert-layer));
+      rotate: var(--motion-rotate, revert-layer);
+      transform: var(--_depth, revert-layer);
+      --_delay: var(--motion-delay);
+      --_pace: var(--motion-duration) var(--motion-curve, ease) var(--_delay);
+      --_time: translate var(--_pace), rotate var(--_pace), transform var(--_pace), opacity var(--_pace);
+    }
+  }
+  :where([data-reason]:not([data-reason=""], :root)) { transition: var(--_time, revert-layer); }
+}

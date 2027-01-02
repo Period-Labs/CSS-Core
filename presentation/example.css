@@ -1,0 +1,37 @@
+/* Presentationの例。交換可能で、CSS Coreの適合条件には含まれない。
+ * 理由に名前を付け、その理由が決める値だけを書く。書かない値は、ほかの理由に任せる。 */
+
+/* 範囲に付ける理由 */
+[data-reason~="usable"] {             /* 読めて、押せてほしい */
+  --shape-control: 4px; --shape-surface: 4px; --shape-line: 1px;
+  --space-unit: 4px; --font-size: 16px; --font-leading: 1.7; --font-heading-weight: 700;
+  --color-ground: #e9f1f4; --color-surface: #ffffff; --color-ink: #14252d; --color-line: #6d828c;
+  --primary-ink: #ffffff; --primary-fill: #14536b; --primary-line: #14536b; --primary-hover-fill: #0c3a4c;
+  --secondary-ink: #14252d; --secondary-fill: #ffffff; --secondary-line: #6d828c; --secondary-hover-fill: #d6e6ec;
+  --motion-duration: 200ms; --motion-curve: ease-out; --motion-perspective: 600px;
+}
+[data-reason~="hospitable"] {         /* 急がず過ごしてほしい。時間の主は迎える側。場面に付ける */
+  --space-unit: 5.5px; --font-leading: 2.1;
+  --motion-duration: 2000ms; --motion-curve: cubic-bezier(.4, 0, .25, 1);
+}
+[data-reason~="at-ease"] {            /* 身構えずに触れてほしい */
+  --shape-control: 99px; --shape-surface: 24px; --font-heading-weight: 500;
+  --color-ground: #ffe1d2; --primary-fill: #b3341c; --primary-line: #b3341c; --primary-hover-fill: #8c2513;
+}
+[data-reason~="irreversible"] {       /* 取り返しがつかないと気づいてほしい */
+  --shape-line: 3px; --color-surface: #fff1f0; --color-line: #a3101f;
+  --primary-fill: #a3101f; --primary-line: #a3101f; --primary-hover-fill: #7a0a16;
+  --strike-ink: #a3101f;
+}
+
+/* 1つの要素に付ける理由。いつ効くかは、HTMLとCSSの標準の状態で書く。 */
+[data-reason~="felt"] { --motion-duration: 100ms; }       /* 押せたと伝えたい。もてなしの場面でも、押した人を待たせない */
+[data-reason~="felt"]:active { --motion-z: -90px; }
+
+/* 一つずつ受け取ってほしい。前の半分が過ぎたら次を出す */
+[data-reason~="one-by-one"] > [data-reason]:nth-child(2) { --motion-delay: calc(var(--motion-duration) * .5); }
+[data-reason~="one-by-one"] > [data-reason]:nth-child(3) { --motion-delay: calc(var(--motion-duration) * 1); }
+@starting-style {
+  [data-reason~="gentle"] { --motion-y: 6px; --motion-opacity: 0; }   /* 唐突に感じさせたくない */
+  [data-reason~="from-choice"] { --motion-x: var(--choice-x); --motion-y: var(--choice-y); --motion-opacity: 0; }   /* 選んだ物だと分かってほしい */
+}

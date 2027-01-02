@@ -49,12 +49,19 @@ CSS Coreは見た目を決めないので、それだけでは文章が並ぶだ
 
 ### 画面の幅
 
+幅で変わる値は、値の中に書けます。`base`に書いておけば、`parts`は名前を呼ぶだけで済みます。
+
 ```scss
-.side { @include core.room; }                                  // この場所の幅を測る
-@include core.room-below(20em) { .card { display: block; } }   // その場所の文字で20文字分より狭ければ
-@include core.below(640px) { nav { display: none; } }          // ページ全体の幅で分けるとき
-img.hero { max-width: core.$fhd-ls; }                          // フルHDの長辺。短辺は $fhd-ss
+$card: core.style((
+  space: (inside: core.when(core.room-below(20em), .5, 1)),   // 置かれた場所が20文字分より狭ければ.5、そうでなければ1
+));
+.side { @include core.room; }                                 // この場所の幅を測る
+.side .card { @include core.apply($card); }
+@include core.room-below(20em) { .card img { display: none; } }   // 値でなく規則を変えるとき
+@include core.below(640px) { nav { display: none; } }             // ページ全体の幅で分けるとき
 ```
+
+画面の大きさは、`core.$fhd-ls`（長辺1920px）、`core.$fhd-ss`（短辺1080px）のように名前で使えます。
 
 ### 和名
 

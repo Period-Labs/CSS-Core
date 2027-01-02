@@ -101,6 +101,7 @@ A style is a set of names and values. These are all the names. Each stands for t
 | SS-11 | A named color takes the site's own value, then the series chosen, then canonical (see Named colors) |
 | SS-12 | The focus indicator is not changed |
 | SS-13 | A number without a unit is that many times what the site has decided, as the table gives |
+| SS-14 | A value given by `when()` is the first where its condition holds and the second where it does not, in every state. Both are of the type of the name. It is emitted as `@container` or `@media` |
 
 ### Sass interface
 
@@ -112,6 +113,35 @@ A style is a set of names and values. These are all the names. Each stands for t
 | `text($family, $step, $weight, $leading, $tracking)` | The value of `text`, with the size given as a step |
 | `step($n)` | The size of text of step *n* |
 | `chars($n)` | *n* times `$text-size`: as wide as *n* full-width characters of step 0 |
+
+### Widths
+
+A condition is a width of the room an element has, or of the page:
+
+| Condition | Measured |
+|---|---|
+| `room-below(w)`, `room-above(w)`, `room-between(from, to)` | The nearest element around it marked with the mixin `room` |
+| `below(w)`, `above(w)`, `between(from, to)` | The page |
+
+`when(condition, then, else)` gives a value of the contract that depends on one: `space: (inside: when(room-below(20em), .5, 1))`. Without `else`, nothing is written where the condition does not hold. It stands for one value, not a group, and does not stand inside another `when`. Where several conditions hold, they are written in the order of the names in the style.
+
+Each condition is also a mixin of the same name, for rules of any kind: `@include room-below(20em) { … }`.
+
+A width is given with its unit, and a number without one stops the build. The lower end is included, the upper is not.
+
+| Written | In `room-below` and its like | In `below` and its like |
+|---|---|---|
+| `20em` | 20 full-width characters of the text there. Follows its size | 20 times the size the reader has set in the browser, whatever size the site gives its text |
+| `chars(20)` | The same, by the text of the site. Stops where that is `var()` | 20 full-width characters of the text of the site. Stops where that is `var()` |
+| `320px`, `$hd-ss` | Fixed. Does not follow larger text | The same |
+
+`room` is for an element that has a width of its own, such as a grid cell or a section. An element whose content gives it its width collapses to 0. The rules reach what is inside the room, not the room itself, and do nothing where no element is marked.
+
+## Print (concept only)
+
+Nothing here is implemented. A site would give a color in two forms, for screen and for print, without automatic conversion between them, because the result depends on ink, paper and press. The site would also set the limit on total ink. Browsers print with the screen's colors and do not support `device-cmyk()`, so CMYK output needs a dedicated formatter.
+
+### Layers
 
 The output stands in no cascade layer, so it is stronger than every layer. A site that uses layers, such as Tailwind CSS `utilities`, writes its parts inside one: `@layer components { button { @include base.apply(base.$button); } }`.
 
@@ -150,21 +180,7 @@ Shapes: `$racetrack`, `$circle`, `$square`. Proportions, width over height: `$as
 
 **Japanese color names.** `scss/colors/ja` supplies 145 names in both series. The canonical source is JIS Z 8102, which gives Munsell values rather than sRGB. Canonical values are therefore conversions, not values stated by JIS. Sources, method and uncertain values are in [`scss/colors/ja.md`](../scss/colors/ja.md).
 
-**Tools.** They hold no look of their own and ask for what they need: `room-below`, `room-above` and `room-between` (the width of the nearest element marked with `room`), `below`, `above` and `between` (the width of the page), `center-block`, `center-inside`, `wrapped-image`, `marker`, `edged-text`.
-
-A width is given with its unit, and a number without one stops the build. The lower end is included, the upper is not.
-
-| Written | In `room-below` and its like | In `below` and its like |
-|---|---|---|
-| `20em` | 20 full-width characters of the text there. Follows its size | 20 times the size the reader has set in the browser, whatever size the site gives its text |
-| `chars(20)` | The same, by the text of the site. Stops where that is `var()` | 20 full-width characters of the text of the site. Stops where that is `var()` |
-| `320px`, `$hd-ss` | Fixed. Does not follow larger text | The same |
-
-`room` is for an element that has a width of its own, such as a grid cell or a section. An element whose content gives it its width collapses to 0. The rules reach what is inside the room, not the room itself, and do nothing where no element is marked.
-
-## Print (concept only)
-
-Nothing here is implemented. A site would give a color in two forms, for screen and for print, without automatic conversion between them, because the result depends on ink, paper and press. The site would also set the limit on total ink. Browsers print with the screen's colors and do not support `device-cmyk()`, so CMYK output needs a dedicated formatter.
+**Tools.** They hold no look of their own and ask for what they need: `center-block`, `center-inside`, `wrapped-image`, `marker`, `edged-text`.
 
 **Plain.** `presentation/plain` is a Presentation for a site that has decided nothing: what its numbers rest on is in [its README](../presentation/plain/README.md). Every number in it is a multiple of nine origins, so a site writes only how it differs. It is a replaceable example of base and parts, not a default of CSS Core.
 
@@ -182,4 +198,4 @@ The roles and reasons declared in HTML ([css-core/0.2](css-core-spec.md)) remain
 
 ## Conformance
 
-`conformance/site.mjs` examines SS-01 to SS-13. `SCSS=folder` examines another Sass implementation in place of `scss/`. It offers the interface above from the folder, and the functions of `scss/colors/_names.scss` from `colors/names`. An implementation conforms to `css-core/0.4` when every check passes. The library is examined as well where it is supplied whole. `conformance/plain.mjs` examines the plain Presentation, and is not part of conformance.
+`conformance/site.mjs` examines SS-01 to SS-14. `SCSS=folder` examines another Sass implementation in place of `scss/`. It offers the interface above from the folder, and the functions of `scss/colors/_names.scss` from `colors/names`. An implementation conforms to `css-core/0.4` when every check passes. The library is examined as well where it is supplied whole. `conformance/plain.mjs` examines the plain Presentation, and is not part of conformance.

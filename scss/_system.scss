@@ -5,6 +5,7 @@
 @use 'sass:string';
 @use 'config';
 @use 'contract';
+@use 'widths';
 
 // null takes a value, or a whole group, away. A group left empty goes with it.
 @function -given($m) {
@@ -145,8 +146,46 @@ $-more: (
   }
 }
 
+// What holds under a condition, or with none, where nothing does. States are left to themselves.
+@function -under($group, $condition) {
+  @if contract.is-choice($group) {
+    @if $condition == null { @return list.nth($group, 4); }
+    @if list.nth($group, 2) == $condition { @return list.nth($group, 3); }
+    @return null;
+  }
+  @if meta.type-of($group) != map { @if $condition == null { @return $group; } @return null; }
+  $out: ();
+  @each $name, $v in $group { $out: map.set($out, $name, -under($v, $condition)); }
+  @return $out;
+}
+@function -conditions($m) {
+  $out: ();
+  @each $group, $v in $m {
+    @if not list.index((hover, press, disabled, enter), $group) {
+      $values: ($v,);
+      @if meta.type-of($v) == map { $values: map.values($v); }
+      @each $x in $values { @if contract.is-choice($x) and not list.index($out, list.nth($x, 2)) { $out: list.append($out, list.nth($x, 2), comma); } }
+    }
+  }
+  @return $out;
+}
+// Movement is written whole, so what does not depend on the condition comes along.
+@function -only($m, $condition) {
+  $out: ();
+  @each $group, $v in $m {
+    @if not list.index((hover, press, disabled, enter), $group) { $out: map.set($out, $group, -under($v, $condition)); }
+  }
+  $out: -given($out);
+  @if map.get($out, motion) { $out: map.set($out, motion, map.merge(-given(-under(map.get($m, motion), null)), map.get($out, motion))); }
+  @return $out;
+}
+
 // Opacity may carry a state, so it stays when motion is reduced. Travel does not.
 @mixin -state($m) {
+  @include -one-state(-given(-under($m, null)));
+  @each $condition in -conditions($m) { @include widths.under($condition) { @include -one-state(-only($m, $condition)); } }
+}
+@mixin -one-state($m) {
   @include -looks($m);
   @include -time(map.get($m, time) or ());
   $motion: map.get($m, motion) or ();
@@ -160,12 +199,16 @@ $-more: (
     @warn 'CSS Core: a fill without a text color. Say which text is read on it.';
   }
   @if map.has-key($m, enter) and not map.get($m, time) { @warn 'CSS Core: "enter" without "time". The element will be there at once.'; }
-  @include -looks($m);
+  $always: -given(-under($m, null));
+  @include -looks($always);
   @if -has-time($m) {
     transition-property: -timed($m);
-    @include -time(map.get($m, time) or ());
+    @include -time(map.get($always, time) or ());
     // Also stops a delay or a duration written elsewhere for this element.
     @media (prefers-reduced-motion: reduce) { transition-property: none; }
+  }
+  @each $condition in -conditions($m) {
+    @include widths.under($condition) { $there: -only($m, $condition); @include -looks($there); @include -time(map.get($there, time) or ()); }
   }
   @if map.has-key($m, enter) { @starting-style { @include -state(map.get($m, enter)); } }
   $enabled: ':where(:not(:disabled, [aria-disabled="true"]))';

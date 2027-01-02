@@ -28,6 +28,12 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
   'vw', 'vh', 'vi', 'vb', 'vmin', 'vmax', 'svw', 'svh', 'svi', 'svb', 'svmin', 'svmax', 'lvw', 'lvh', 'lvi', 'lvb', 'lvmin', 'lvmax',
   'dvw', 'dvh', 'dvi', 'dvb', 'dvmin', 'dvmax', 'cqw', 'cqh', 'cqi', 'cqb', 'cqmin', 'cqmax');
 
+// A condition, and a value that depends on one. Lists, so that a later one replaces an earlier one whole.
+@function condition($kind, $query) { @return list.join((--condition, $kind), $query); }
+@function is-condition($v) { @return meta.type-of($v) == list and list.length($v) == 3 and list.nth($v, 1) == --condition; }
+@function choice($condition, $then, $else) { @return list.append(list.append(list.append((--choice,), $condition), $then), $else); }
+@function is-choice($v) { @return meta.type-of($v) == list and list.length($v) == 4 and list.nth($v, 1) == --choice; }
+
 // A word written without quotes.
 @function -word($v, $words) {
   @return meta.type-of($v) == string and string.slice(meta.inspect($v), 1, 1) != '"' and list.index($words, string.to-lower-case($v)) != null;
@@ -85,6 +91,7 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
   @if meta.type-of($value) != map and $value != () {
     $at: 'a style';
     @if $path != '' { $at: '"#{$path}"'; }
+    @if is-choice($value) { @error 'CSS Core: when() stands for one value, not for #{$at} as a whole. Use it for: #{map.keys($contract)}.'; }
     @error 'CSS Core: #{$at} takes names and values, in parentheses. Use: #{map.keys($contract)}.';
   }
   @each $name, $v in $value {
@@ -96,7 +103,14 @@ $lengths: ('px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'ex', 'rex', 'c
     $type: map.get($contract, $name);
     @if $v != null {
       @if meta.type-of($type) == map { $_: check($v, $type, $at); }
-      @else if not -fits($type, $v) { @error 'CSS Core: "#{$at}" takes a value of type #{$type}, not #{meta.inspect($v)}.'; }
+      @else {
+        $values: ($v,);
+        @if is-choice($v) { $values: (list.nth($v, 3), list.nth($v, 4)); }
+        @each $x in $values {
+          @if is-choice($x) { @error 'CSS Core: "#{$at}" has a when() inside a when(). One value has one condition.'; }
+          @if $x != null and not -fits($type, $x) { @error 'CSS Core: "#{$at}" takes a value of type #{$type}, not #{meta.inspect($x)}.'; }
+        }
+      }
     }
   }
   @return $value;
